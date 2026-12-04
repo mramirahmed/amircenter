@@ -799,6 +799,120 @@
     </section>
 
     <!-- ========================================================== -->
+    <!-- 4. الحسابات والمصاريف (FEES & TRANSACTIONS) -->
+    <!-- ========================================================== -->
+    <section id="tab-fees" class="tab-content hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-bold text-slate-400">إجمالي المطلوب تحصيله</p>
+          <p id="feesTotalDue" class="text-2xl font-black text-white mt-1.5">0 ج.م</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-bold text-slate-400">إجمالي المحصل فعلياً</p>
+          <p id="feesTotalPaid" class="text-2xl font-black text-emerald-400 mt-1.5">0 ج.م</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <p class="text-xs font-bold text-slate-400">إجمالي المتبقي عند الطلاب</p>
+          <p id="feesTotalRemaining" class="text-2xl font-black text-goldbrand-400 mt-1.5">0 ج.م</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-fee-filter="all" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-tealbrand-600 text-white transition">الكل</button>
+          <button type="button" data-fee-filter="paid" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition">مدفوع بالكامل</button>
+          <button type="button" data-fee-filter="partial" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition">متبقي</button>
+          <button type="button" data-fee-filter="late" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition">متأخر</button>
+        </div>
+        <input id="feesSearchInput" type="text" placeholder="بحث بالاسم أو الكود..." class="px-4 py-2 rounded-xl text-xs w-full md:w-64 focus:outline-none focus:border-goldbrand-400" />
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
+                <th class="py-3.5 px-4">الكود</th>
+                <th class="py-3.5 px-4">اسم الطالب</th>
+                <th class="py-3.5 px-4">المطلوب</th>
+                <th class="py-3.5 px-4">المدفوع</th>
+                <th class="py-3.5 px-4">المتبقي</th>
+                <th class="py-3.5 px-4">الحالة</th>
+                <th class="py-3.5 px-4 text-center">إجراءات السداد</th>
+              </tr>
+            </thead>
+            <tbody id="feesTableBody" class="divide-y divide-navy-800/80 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-navy-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">🧾 سجل الإيصالات والمعاملات المالية</h3>
+          <button onclick="openTransactionModal()" class="px-3.5 py-1.5 rounded-xl bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-950 text-xs font-extrabold">➕ إضافة إيصال</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
+                <th class="py-3 px-4">رقم الإيصال</th>
+                <th class="py-3 px-4">الطالب</th>
+                <th class="py-3 px-4">البيان</th>
+                <th class="py-3 px-4">المبلغ</th>
+                <th class="py-3 px-4">التاريخ</th>
+                <th class="py-3 px-4 text-center">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody" class="divide-y divide-navy-800/80 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- 5. الامتحانات والدرجات (EXAMS & LEADERBOARD) -->
+    <!-- ========================================================== -->
+    <section id="tab-exams" class="tab-content hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-navy-800 pb-3">
+            <div class="flex-1">
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">اختر الامتحان لرصد الدرجات:</label>
+              <select id="examSelector" class="w-full px-3.5 py-2 rounded-xl text-xs font-bold"></select>
+            </div>
+            <div class="flex items-center gap-1.5 self-end">
+              <button onclick="openEditCurrentExamModal()" class="px-3 py-2 rounded-xl bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-xs font-bold">✏️ تعديل</button>
+              <button onclick="deleteCurrentExam()" class="admin-only-el px-3 py-2 rounded-xl bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold">🗑️ حذف</button>
+            </div>
+          </div>
+          <div id="selectedExamMeta" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-navy-950/70 border border-navy-800"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
+                  <th class="py-3 px-4">الطالب</th>
+                  <th class="py-3 px-4">الدرجة</th>
+                  <th class="py-3 px-4">النسبة</th>
+                  <th class="py-3 px-4">التقييم</th>
+                  <th class="py-3 px-4 text-center">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="examGradesTableBody" class="divide-y divide-navy-800/80 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-goldbrand-300 flex items-center gap-2 border-b border-navy-800 pb-3">
+            <span>🏆</span>
+            <span>لوحة شرف المتفوقين</span>
+          </h3>
+          <div id="leaderboardList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
     <!-- 6. المجموعات والصفوف الدراسية (GROUPS & GRADES MANAGEMENT) -->
     <!-- ========================================================== -->
     <section id="tab-groups" class="tab-content hidden space-y-6">
@@ -3519,6 +3633,42 @@ service cloud.firestore {
       const genderLabel = s.gender === 'أنثى' ? '👧 أنثى' : '👦 ذكر';
       document.getElementById('profileStudentName').textContent = `${s.name} (${s.code})`;
       document.getElementById('profileStudentMeta').textContent = `${genderLabel} • ${s.grade} • ${grp.name}`;
+
+      document.getElementById('studentProfileBody').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-navy-950/75 border border-navy-800 space-y-1">
+            <p class="text-slate-400">رقم ولي الأمر:</p>
+            <p class="font-extrabold text-white" dir="ltr">${escapeHTML(s.parentPhone || '—')}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950/75 border border-navy-800 space-y-1">
+            <p class="text-slate-400">رقم الطالب:</p>
+            <p class="font-extrabold text-white" dir="ltr">${escapeHTML(s.phone || '—')}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950/75 border border-navy-800 space-y-1">
+            <p class="text-slate-400">الموقف المالي:</p>
+            <p class="font-extrabold text-goldbrand-300">المدفوع: ${formatEGP(fee.paid)} / ${formatEGP(fee.total)} (متبقي: ${formatEGP(fee.remaining)})</p>
+          </div>
+          <div class="p-3 rounded-xl bg-navy-950/75 border border-navy-800 space-y-1">
+            <p class="text-slate-400">حالة الاشتراك:</p>
+            <p class="font-extrabold ${s.status === 'نشط' ? 'text-emerald-300' : 'text-rose-300'}">${escapeHTML(s.status)}</p>
+          </div>
+        </div>
+        ${s.notes ? `<div class="p-3 rounded-xl bg-navy-950/75 border border-navy-800 text-xs text-slate-300"><strong class="text-tealbrand-300">ملاحظات:</strong> ${escapeHTML(s.notes)}</div>` : ''}
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="closeModal('studentProfileModal'); openPaymentModal('${s.id}', 'collect');" class="px-4 py-2 rounded-xl bg-goldbrand-500 text-navy-950 text-xs font-extrabold">💰 تحصيل مصاريف</button>
+          <button onclick="closeModal('studentProfileModal'); openDirectWhatsappModal('${s.id}', 'parent');" class="wa-btn px-4 py-2 rounded-xl text-xs font-extrabold">💬 مراسلة ولي الأمر</button>
+        </div>
+      `;
+      openModal('studentProfileModal');
+    }
+
+    function handleQuickBarcodeScan(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('quickBarcodeInput');
+      const code = (input?.value || '').trim();
+      if (!code) return;
+
+      const stu = state.students.find(s => s.code.toLowerCase() === code.toLowerCase());
       const alertBox = document.getElementById('barcodeScanAlertBox');
 
       if (!stu) {
@@ -4121,6 +4271,83 @@ service cloud.firestore {
       soundEngine.play('delete');
       renderAll();
       showToast('تم حذف الإيصال وإعادة حساب رصيد الطالب', 'warning');
+    }
+
+    function renderFees() {
+      let totalDue = 0;
+      let totalPaid = 0;
+      state.students.forEach(s => {
+        totalDue += Number(s.feeTotal || 0);
+        totalPaid += Number(s.feePaid || 0);
+      });
+      const totalRem = Math.max(0, totalDue - totalPaid);
+
+      if (document.getElementById('feesTotalDue')) document.getElementById('feesTotalDue').textContent = formatEGP(totalDue);
+      if (document.getElementById('feesTotalPaid')) document.getElementById('feesTotalPaid').textContent = formatEGP(totalPaid);
+      if (document.getElementById('feesTotalRemaining')) document.getElementById('feesTotalRemaining').textContent = formatEGP(totalRem);
+
+      const q = (document.getElementById('feesSearchInput')?.value || '').trim().toLowerCase();
+      const filteredStudents = state.students.filter(s => {
+        const fee = getStudentFeeStatus(s);
+        const matchQ = !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (currentFeeFilter === 'paid') return fee.label === 'مدفوع';
+        if (currentFeeFilter === 'partial') return fee.label === 'متبقي';
+        if (currentFeeFilter === 'late') return fee.label === 'متأخر';
+        return true;
+      });
+
+      const tbody = document.getElementById('feesTableBody');
+      if (tbody) {
+        tbody.innerHTML = filteredStudents.length === 0
+          ? `<tr><td colspan="7" class="py-8 text-center text-slate-400">لا توجد سجلات مطابقة</td></tr>`
+          : filteredStudents.map(s => {
+            const fee = getStudentFeeStatus(s);
+            const feeReminderMsg = `السلام عليكم ورحمة الله وبركاته،\nتذكير من *${state.settings.centerName}* بخصوص مصاريف الطالب/ة *${s.name}*.\nالمتبقي حالياً: *${formatEGP(fee.remaining)}*.`;
+            return `
+              <tr class="hover:bg-navy-800/35 transition">
+                <td class="py-3.5 px-4 font-extrabold text-tealbrand-300">${escapeHTML(s.code)}</td>
+                <td class="py-3.5 px-4 font-extrabold text-white">${escapeHTML(s.name)}</td>
+                <td class="py-3.5 px-4 text-slate-300">${formatEGP(fee.total)}</td>
+                <td class="py-3.5 px-4 text-emerald-300 font-bold">${formatEGP(fee.paid)}</td>
+                <td class="py-3.5 px-4 text-goldbrand-300 font-extrabold">${formatEGP(fee.remaining)}</td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${fee.badgeClass}">${fee.label}</span></td>
+                <td class="py-3.5 px-4 text-center">
+                  <div class="inline-flex flex-wrap justify-center items-center gap-1.5">
+                    <button onclick="openPaymentModal('${s.id}', 'collect')" class="px-2.5 py-1.5 rounded-lg bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-950 font-extrabold transition">💰 تحصيل</button>
+                    <button onclick="openPaymentModal('${s.id}', 'edit')" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-sky-600 text-sky-300 hover:text-white font-bold transition">✏️ رصيد</button>
+                    ${fee.remaining > 0 ? `<button onclick='openDirectWhatsappModal("${s.id}", "parent", ${JSON.stringify(feeReminderMsg)})' class="wa-btn px-2.5 py-1.5 rounded-lg font-bold">💬 تذكير</button>` : ''}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+      }
+
+      const txBody = document.getElementById('transactionsTableBody');
+      if (txBody) {
+        txBody.innerHTML = state.transactions.length === 0
+          ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">لا توجد إيصالات مسجلة حتى الآن</td></tr>`
+          : state.transactions.map(tx => {
+            const stu = getStudentById(tx.studentId);
+            return `
+              <tr class="hover:bg-navy-800/35 transition">
+                <td class="py-3 px-4 font-extrabold text-goldbrand-300">#${escapeHTML(tx.receiptNo)}</td>
+                <td class="py-3 px-4 font-bold text-white">${stu ? escapeHTML(stu.name) : 'طالب محذوف'}</td>
+                <td class="py-3 px-4 text-slate-300">${escapeHTML(tx.description || '')}</td>
+                <td class="py-3 px-4 font-extrabold text-emerald-300">${formatEGP(tx.amount)}</td>
+                <td class="py-3 px-4 text-slate-400">${escapeHTML(tx.date)}</td>
+                <td class="py-3 px-4 text-center">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button onclick="openReceiptPreview('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-tealbrand-600 text-tealbrand-300 hover:text-white font-bold">🧾 إيصال</button>
+                    <button onclick="openTransactionModal('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 font-bold">تعديل</button>
+                    <button onclick="openConfirmModal('حذف إيصال', 'هل تريد حذف هذا الإيصال؟', () => deleteTransaction('${tx.id}'))" class="admin-only-el px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white font-bold">حذف</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+      }
     }
 
     function openReceiptPreview(txId) {
