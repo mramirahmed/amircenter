@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- سياسات أمان المتصفح المشددة (CSP & Referrer & Anti-Clickjacking) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>حوت الدراسات | نظام إدارة السنتر التعليمي المؤمّن</title>
 
@@ -665,10 +663,6 @@
         <input id="studentSearchInput" type="text" placeholder="بحث بالاسم، الكود، أو الهاتف..." class="px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
         <select id="studentGradeFilter" class="px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500">
           <option value="">كل المراحل الدراسية</option>
-          <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-          <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-          <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-          <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
         </select>
         <select id="studentGroupFilter" class="px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500">
           <option value="">كل المجموعات</option>
@@ -686,8 +680,8 @@
             <thead>
               <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
                 <th class="py-3.5 px-4">الكود</th>
-                <th class="py-3.5 px-4">اسم الطالب وواتساب</th>
-                <th class="py-3.5 px-4">المرحلة</th>
+                <th class="py-3.5 px-4">اسم الطالب والنوع</th>
+                <th class="py-3.5 px-4">المرحلة / الصف</th>
                 <th class="py-3.5 px-4">المجموعة</th>
                 <th class="py-3.5 px-4">ولي الأمر وواتساب</th>
                 <th class="py-3.5 px-4">الحالة</th>
@@ -735,10 +729,6 @@
             <label class="block text-xs font-bold text-slate-400 mb-1.5">المرحلة الدراسية</label>
             <select id="attendanceGradeSelect" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500">
               <option value="">كل المراحل</option>
-              <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
             </select>
           </div>
           <div>
@@ -809,141 +799,27 @@
     </section>
 
     <!-- ========================================================== -->
-    <!-- 4. الحسابات والمصاريف (FEES & BILLING) -->
+    <!-- 6. المجموعات والصفوف الدراسية (GROUPS & GRADES MANAGEMENT) -->
     <!-- ========================================================== -->
-    <section id="tab-fees" class="tab-content hidden space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="glass-card rounded-2xl p-4 anim-enter" style="--stagger: 40ms">
-          <p class="text-xs font-bold text-slate-400">إجمالي المستحقات</p>
-          <p id="feesTotalDue" class="text-2xl font-black text-white mt-1">0 ج.م</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4 anim-enter" style="--stagger: 90ms">
-          <p class="text-xs font-bold text-slate-400">إجمالي المحصل</p>
-          <p id="feesTotalPaid" class="text-2xl font-black text-tealbrand-400 mt-1">0 ج.م</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4 anim-enter" style="--stagger: 140ms">
-          <p class="text-xs font-bold text-slate-400">إجمالي المتبقي / المتأخر</p>
-          <p id="feesTotalRemaining" class="text-2xl font-black text-goldbrand-400 mt-1">0 ج.م</p>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 anim-enter" style="--stagger: 170ms">
-        <div class="flex flex-wrap items-center gap-2" id="feesFilterButtons">
-          <button data-fee-filter="all" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-tealbrand-600 text-white transition">الكل</button>
-          <button data-fee-filter="مدفوع" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition">مدفوع</button>
-          <button data-fee-filter="متبقي" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition">متبقي</button>
-          <button data-fee-filter="متأخر" class="fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition">متأخر</button>
-        </div>
-        <input id="feesSearchInput" type="text" placeholder="بحث باسم الطالب أو الكود..." class="px-4 py-2 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500 sm:w-64" />
-      </div>
-
-      <div class="glass-card rounded-2xl overflow-hidden anim-enter" style="--stagger: 210ms">
-        <div class="p-4 border-b border-navy-800 flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-white">💳 أرصدة ومصاريف الطلاب (مع إمكانية تعديل المطلوب والمدفوع)</h3>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
-                <th class="py-3.5 px-4">الطالب</th>
-                <th class="py-3.5 px-4">المرحلة / المجموعة</th>
-                <th class="py-3.5 px-4">المطلوب</th>
-                <th class="py-3.5 px-4">المدفوع</th>
-                <th class="py-3.5 px-4">المتبقي</th>
-                <th class="py-3.5 px-4">الحالة</th>
-                <th class="py-3.5 px-4 text-center">تحصيل، تعديل وإيصال</th>
-              </tr>
-            </thead>
-            <tbody id="feesTableBody" class="divide-y divide-navy-800/80 text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl overflow-hidden anim-enter" style="--stagger: 250ms">
-        <div class="p-4 border-b border-navy-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <section id="tab-groups" class="tab-content hidden space-y-6">
+      <!-- قسم إدارة الصفوف / المراحل الدراسية بالكامل (إضافة / تعديل / حذف) -->
+      <div class="glass-card rounded-2xl p-5 space-y-4 border border-tealbrand-500/30 anim-enter">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-navy-800 pb-3">
           <div>
-            <h3 class="text-sm font-extrabold text-white">🧾 سجل المعاملات المالية والإيصالات</h3>
-            <p class="text-[11px] text-slate-400">تعديل أي دفعة أو بند مالي أو حذف إيصال مع إعادة حساب رصيد الطالب تلقائياً</p>
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span>🏫</span>
+              <span>إدارة الصفوف والمراحل الدراسية</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">إضافة صفوف جديدة، تعديل اسم أي صف بالكامل، أو حذفه من المنظومة</p>
           </div>
-          <button onclick="openTransactionModal()" class="px-3.5 py-2 rounded-xl bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-950 text-xs font-extrabold transition self-start sm:self-auto">
-            ➕ إضافة معاملة / دفعة
+          <button type="button" onclick="openGradeModal()" class="px-4 py-2 rounded-xl bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-950 text-xs font-extrabold transition self-start sm:self-auto">
+            ➕ إضافة صف جديد
           </button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-right border-collapse">
-            <thead>
-              <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
-                <th class="py-3 px-4">رقم الإيصال</th>
-                <th class="py-3 px-4">الطالب</th>
-                <th class="py-3 px-4">النوع والوصف</th>
-                <th class="py-3 px-4">المبلغ</th>
-                <th class="py-3 px-4">التاريخ</th>
-                <th class="py-3 px-4 text-center">إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="transactionsTableBody" class="divide-y divide-navy-800/80 text-xs"></tbody>
-          </table>
-        </div>
+        <div id="gradesManagementGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
-    </section>
 
-    <!-- ========================================================== -->
-    <!-- 5. الامتحانات والدرجات (EXAMS & GRADES) -->
-    <!-- ========================================================== -->
-    <section id="tab-exams" class="tab-content hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-4 anim-enter">
-          <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex-1">
-              <label class="block text-xs font-bold text-slate-400 mb-1.5">اختر الامتحان لرصد أو تعديل الدرجات</label>
-              <select id="examSelector" class="w-full px-4 py-2.5 rounded-xl text-sm font-bold focus:outline-none focus:border-tealbrand-500"></select>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div id="selectedExamMeta" class="sm:text-left bg-navy-950/70 px-3.5 py-2 rounded-xl border border-navy-800"></div>
-              <button onclick="openEditCurrentExamModal()" class="px-3 py-2.5 rounded-xl bg-goldbrand-500/15 hover:bg-goldbrand-500/25 border border-goldbrand-400/35 text-goldbrand-300 text-xs font-extrabold transition">
-                ✏️ تعديل الامتحان
-              </button>
-              <button onclick="deleteCurrentExam()" class="admin-only-el px-3 py-2.5 rounded-xl bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-extrabold transition">
-                🗑️ حذف
-              </button>
-            </div>
-          </div>
-
-          <div class="glass-card rounded-2xl overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-right border-collapse">
-                <thead>
-                  <tr class="border-b border-navy-700/80 text-xs font-extrabold text-slate-300">
-                    <th class="py-3.5 px-4">الطالب</th>
-                    <th class="py-3.5 px-4">الدرجة</th>
-                    <th class="py-3.5 px-4">النسبة والتقدير</th>
-                    <th class="py-3.5 px-4">النتيجة</th>
-                    <th class="py-3.5 px-4 text-center">حفظ / تعديل</th>
-                  </tr>
-                </thead>
-                <tbody id="examGradesTableBody" class="divide-y divide-navy-800/80 text-sm"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 h-fit gold-glow anim-enter" style="--stagger: 120ms">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-              <span>🏆</span>
-              <span>لوحة المتفوقين</span>
-            </h3>
-            <span class="text-xs font-bold text-goldbrand-400">الأعلى أداءً</span>
-          </div>
-          <div id="leaderboardList" class="space-y-3"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================== -->
-    <!-- 6. المجموعات والجداول (GROUPS & SCHEDULE) -->
-    <!-- ========================================================== -->
-    <section id="tab-groups" class="tab-content hidden space-y-5">
+      <!-- شبكة المجموعات -->
       <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
     </section>
 
@@ -1404,25 +1280,27 @@ service cloud.firestore {
       </div>
       <form id="studentForm" class="space-y-4">
         <input type="hidden" id="editStudentId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-300 mb-1">اسم الطالب بالكامل *</label>
             <input id="studentNameInput" type="text" required placeholder="مثال: يوسف محمود عبد الله" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">النوع *</label>
+            <select id="studentGenderInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm font-bold focus:outline-none focus:border-tealbrand-500">
+              <option value="ذكر">👦 ذكر</option>
+              <option value="أنثى">👧 أنثى</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">كود الطالب *</label>
             <input id="studentCodeInput" type="text" required placeholder="مثال: HD-101" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">المرحلة / الصف الدراسي *</label>
-            <select id="studentGradeInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500">
-              <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
-            </select>
+            <select id="studentGradeInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">المجموعة *</label>
@@ -1602,12 +1480,7 @@ service cloud.firestore {
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">المرحلة الدراسية *</label>
-            <select id="examGradeInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-sky-400">
-              <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
-            </select>
+            <select id="examGradeInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-sky-400"></select>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1643,13 +1516,8 @@ service cloud.firestore {
             <input id="groupNameInput" type="text" required placeholder="مثال: مجموعة التميز (أ)" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">المرحلة الدراسية *</label>
-            <select id="groupGradeInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500">
-              <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
-            </select>
+            <label class="block text-xs font-bold text-slate-300 mb-1">المرحلة / الصف الدراسي *</label>
+            <select id="groupGradeInput" required class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500"></select>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1662,7 +1530,7 @@ service cloud.firestore {
             <input id="groupRoomInput" type="text" required placeholder="مثال: قاعة الحوت الكبرى (1)" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">المواعيد والأيام *</label>
             <input id="groupScheduleInput" type="text" required placeholder="السبت والثلاثاء — 4:00 م" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
@@ -1671,14 +1539,42 @@ service cloud.firestore {
             <label class="block text-xs font-bold text-slate-300 mb-1">السعة القصوى *</label>
             <input id="groupCapacityInput" type="number" min="5" max="200" required value="35" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
           </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">رسوم افتراضية</label>
+            <label class="block text-xs font-bold text-slate-300 mb-1">اشتراك الشهر الافتراضي</label>
             <input id="groupDefaultFeeInput" type="number" min="0" step="10" value="350" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-tealbrand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-goldbrand-300 mb-1">سعر الحصة الواحدة *</label>
+            <input id="groupSessionPriceInput" type="number" min="0" step="5" value="50" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-goldbrand-400" />
           </div>
         </div>
         <div class="flex items-center justify-end gap-2.5 pt-2">
           <button type="button" onclick="closeModal('groupModal')" class="px-4 py-2.5 rounded-xl bg-navy-800 text-slate-300 text-sm font-bold">إلغاء</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-sm font-extrabold">حفظ المجموعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة / تعديل صف دراسي بالكامل -->
+  <div id="gradeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="glass-card modal-anim w-full max-w-md rounded-2xl p-6 space-y-4 border border-goldbrand-400/35">
+      <div class="flex items-center justify-between border-b border-navy-700 pb-3">
+        <h3 id="gradeModalTitle" class="text-lg font-extrabold text-white">إضافة صف دراسي جديد</h3>
+        <button onclick="closeModal('gradeModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800">✕</button>
+      </div>
+      <form id="gradeForm" class="space-y-4">
+        <input type="hidden" id="editOldGradeName" />
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">اسم الصف / المرحلة الدراسية *</label>
+          <input id="gradeNameInput" type="text" required placeholder="مثال: الصف الثاني الإعدادي" class="w-full px-3.5 py-2.5 rounded-xl text-sm focus:outline-none focus:border-goldbrand-400" />
+          <p class="text-[11px] text-slate-400 mt-1.5">عند تعديل اسم الصف سيتم تحديثه تلقائياً لدى جميع الطلاب والمجموعات والامتحانات المرتبطة به.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('gradeModal')" class="px-4 py-2.5 rounded-xl bg-navy-800 text-slate-300 text-sm font-bold">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-950 text-sm font-extrabold">حفظ الصف</button>
         </div>
       </form>
     </div>
@@ -1803,12 +1699,7 @@ service cloud.firestore {
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">المرحلة الدراسية</label>
-            <select id="matGradeInput" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold">
-              <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
-            </select>
+            <select id="matGradeInput" class="w-full px-3 py-2.5 rounded-xl text-xs font-bold"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">السعر (0 = مجانية)</label>
@@ -2092,6 +1983,8 @@ service cloud.firestore {
     let fbUnsubscribeWorkspace = null;
     let isApplyingRemoteSnapshot = false;
     let hasInitialStudentsLoaded = false;
+    let deletedStudentIdsGuard = new Set();
+    let lastLocalWriteTimestamp = 0;
 
     function updateFirebaseStatusUI(connected, labelText = 'متصل بـ Firebase') {
       const sideEl = document.getElementById('firebaseSidebarStatus');
@@ -2177,7 +2070,6 @@ service cloud.firestore {
       fbUnsubscribeStudents = fbDb.collection('students').onSnapshot(snapshot => {
         isApplyingRemoteSnapshot = true;
         if (snapshot.empty && !hasInitialStudentsLoaded) {
-          // في حال كانت مجموعة students فارغة تماماً عند أول تشغيل، يتم رفع الطلاب الافتراضيين للسحابة
           hasInitialStudentsLoaded = true;
           isApplyingRemoteSnapshot = false;
           state.students.forEach(stu => saveStudentToFirestore(stu));
@@ -2187,7 +2079,7 @@ service cloud.firestore {
         const remoteStudents = [];
         snapshot.forEach(doc => {
           const data = doc.data();
-          if (data) {
+          if (data && !deletedStudentIdsGuard.has(doc.id)) {
             remoteStudents.push({ id: doc.id, ...data });
           }
         });
@@ -2198,27 +2090,26 @@ service cloud.firestore {
       }, err => {
         isApplyingRemoteSnapshot = false;
         console.error('Firestore students listener error:', err);
-        showToast('تنبيه من Firestore: تأكد من تفعيل قواعد القراءة والكتابة في Firebase Console', 'warning');
       });
     }
 
     function saveStudentToFirestore(studentObj) {
       if (!fbDb || !studentObj || !studentObj.id) return Promise.resolve();
+      deletedStudentIdsGuard.delete(studentObj.id);
       const payload = {
         ...studentObj,
         updatedAt: new Date().toISOString()
       };
       return fbDb.collection('students').doc(studentObj.id).set(payload, { merge: true }).catch(err => {
         console.error('Error saving student to Firestore:', err);
-        showToast('حدث خطأ أثناء حفظ الطالب في Firestore: ' + err.message, 'error');
       });
     }
 
     function deleteStudentFromFirestore(studentId) {
       if (!fbDb || !studentId) return Promise.resolve();
+      deletedStudentIdsGuard.add(studentId);
       return fbDb.collection('students').doc(studentId).delete().catch(err => {
         console.error('Error deleting student from Firestore:', err);
-        showToast('حدث خطأ أثناء حذف الطالب من Firestore: ' + err.message, 'error');
       });
     }
 
@@ -2229,8 +2120,11 @@ service cloud.firestore {
       const docId = (state.settings.firebaseWorkspaceId || 'amir_center_main').replace(/[^a-zA-Z0-9_-]/g, '_');
 
       fbUnsubscribeWorkspace = fbDb.collection('centers').doc(docId).onSnapshot(docSnap => {
+        if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
+        if (Date.now() - lastLocalWriteTimestamp < 1600) return;
+
         if (!docSnap.exists) {
-          pushStateToFirestore();
+          pushStateToFirestore(true);
           return;
         }
         const remote = docSnap.data();
@@ -2243,6 +2137,7 @@ service cloud.firestore {
             state = {
               ...seed,
               ...parsed,
+              grades: Array.isArray(parsed.grades) && parsed.grades.length > 0 ? parsed.grades : seed.grades,
               students: currentStudents,
               settings: { ...seed.settings, ...(parsed.settings || {}) }
             };
@@ -2259,51 +2154,30 @@ service cloud.firestore {
     }
 
     let cloudSyncDebounce = null;
-    function pushStateToFirestore() {
-      if (!fbDb || isApplyingRemoteSnapshot) return;
-      clearTimeout(cloudSyncDebounce);
-      cloudSyncDebounce = setTimeout(() => {
-        const docId = (state.settings.firebaseWorkspaceId || 'amir_center_main').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const { students, ...workspaceWithoutStudents } = state;
-        fbDb.collection('centers').doc(docId).set({
-          payloadJson: JSON.stringify(workspaceWithoutStudents),
-          updatedAt: new Date().toISOString(),
-          centerName: state.settings.centerName || 'حوت الدراسات'
-        }, { merge: true }).catch(err => {
-          console.warn('Cloud push error:', err.message);
-        });
-      }, 450);
+    function writeWorkspaceDocToFirestore() {
+      if (!fbDb) return Promise.resolve();
+      const docId = (state.settings.firebaseWorkspaceId || 'amir_center_main').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const { students, ...workspaceWithoutStudents } = state;
+      return fbDb.collection('centers').doc(docId).set({
+        payloadJson: JSON.stringify(workspaceWithoutStudents),
+        updatedAt: new Date().toISOString(),
+        centerName: state.settings.centerName || 'حوت الدراسات'
+      }).catch(err => {
+        console.warn('Cloud push error:', err.message);
+      });
     }
 
-    function saveAndConnectFirebase() {
-      const rawJson = document.getElementById('firebaseConfigJsonInput').value.trim();
-      const workspaceId = document.getElementById('firebaseWorkspaceIdInput').value.trim() || 'amir_center_main';
-      const requireAuth = document.getElementById('firebaseRequireAuthCheckbox').checked;
-
-      if (!rawJson) {
-        showToast('يرجى إدخال كود Firebase Config JSON أولاً', 'warning');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(rawJson);
-        if (!parsed.apiKey || !parsed.projectId) {
-          showToast('يجب أن يحتوي الكود على apiKey و projectId', 'error');
-          return;
-        }
-        activeFirebaseConfig = parsed;
-        state.settings.firebaseWorkspaceId = workspaceId;
-        state.settings.firebaseRequireAuth = requireAuth;
-        saveState();
-
-        const ok = initFirebaseEngine(parsed);
-        if (ok) {
-          logSecurityEvent(`تم تحديث الاتصال السحابي بمشروع Firebase (${parsed.projectId})`, 'info');
-          saveState();
-          soundEngine.play('success');
-          showToast(`متصل بـ Firebase (${parsed.projectId}) بنجاح 🔥`);
-        }
-      } catch (e) {
-        showToast('صيغة JSON غير صحيحة، تأكد من الأقواس وعلامات التنصيص', 'error');
+    function pushStateToFirestore(immediate = false) {
+      if (!fbDb || isApplyingRemoteSnapshot) return;
+      lastLocalWriteTimestamp = Date.now();
+      clearTimeout(cloudSyncDebounce);
+      if (immediate) {
+        writeWorkspaceDocToFirestore();
+      } else {
+        cloudSyncDebounce = setTimeout(() => {
+          lastLocalWriteTimestamp = Date.now();
+          writeWorkspaceDocToFirestore();
+        }, 250);
       }
     }
 
@@ -2501,6 +2375,12 @@ service cloud.firestore {
         securityLogs: [
           { id: 'SEC-INIT', action: 'تهيئة درع الحماية السيبرانية والربط السحابي مع Firebase', severity: 'info', time: today }
         ],
+        grades: [
+          'الصف الثالث الإعدادي',
+          'الصف الأول الثانوي',
+          'الصف الثاني الثانوي',
+          'الصف الثالث الثانوي'
+        ],
         groups: [
           {
             id: 'GRP-1',
@@ -2510,7 +2390,8 @@ service cloud.firestore {
             room: 'قاعة الحوت الكبرى (1)',
             schedule: 'السبت والثلاثاء — 4:00 م',
             capacity: 40,
-            defaultFee: 400
+            defaultFee: 400,
+            sessionPrice: 60
           },
           {
             id: 'GRP-2',
@@ -2520,7 +2401,8 @@ service cloud.firestore {
             room: 'قاعة النيل (2)',
             schedule: 'الأحد والأربعاء — 5:30 م',
             capacity: 35,
-            defaultFee: 350
+            defaultFee: 350,
+            sessionPrice: 50
           },
           {
             id: 'GRP-3',
@@ -2530,7 +2412,8 @@ service cloud.firestore {
             room: 'قاعة الفرسان (3)',
             schedule: 'الإثنين والخميس — 3:30 م',
             capacity: 35,
-            defaultFee: 300
+            defaultFee: 300,
+            sessionPrice: 45
           },
           {
             id: 'GRP-4',
@@ -2540,7 +2423,8 @@ service cloud.firestore {
             room: 'قاعة الحوت الكبرى (1)',
             schedule: 'الجمعة — 2:00 م',
             capacity: 45,
-            defaultFee: 250
+            defaultFee: 250,
+            sessionPrice: 40
           }
         ],
         students: [
@@ -2548,6 +2432,7 @@ service cloud.firestore {
             id: 'STU-1',
             code: 'HD-101',
             name: 'يوسف محمود عبد الله',
+            gender: 'ذكر',
             grade: 'الصف الثالث الثانوي',
             groupId: 'GRP-1',
             phone: '01011112233',
@@ -2562,6 +2447,7 @@ service cloud.firestore {
             id: 'STU-2',
             code: 'HD-102',
             name: 'مريم أحمد سليمان',
+            gender: 'أنثى',
             grade: 'الصف الثالث الثانوي',
             groupId: 'GRP-1',
             phone: '01122223344',
@@ -2576,6 +2462,7 @@ service cloud.firestore {
             id: 'STU-3',
             code: 'HD-103',
             name: 'عمر خالد إبراهيم',
+            gender: 'ذكر',
             grade: 'الصف الثاني الثانوي',
             groupId: 'GRP-2',
             phone: '01233334455',
@@ -2590,6 +2477,7 @@ service cloud.firestore {
             id: 'STU-4',
             code: 'HD-104',
             name: 'سلمى طارق حسن',
+            gender: 'أنثى',
             grade: 'الصف الثاني الثانوي',
             groupId: 'GRP-2',
             phone: '01544445566',
@@ -2604,6 +2492,7 @@ service cloud.firestore {
             id: 'STU-5',
             code: 'HD-105',
             name: 'زياد وليد مصطفى',
+            gender: 'ذكر',
             grade: 'الصف الأول الثانوي',
             groupId: 'GRP-3',
             phone: '01098765432',
@@ -2618,6 +2507,7 @@ service cloud.firestore {
             id: 'STU-6',
             code: 'HD-106',
             name: 'نور الدين سامي',
+            gender: 'ذكر',
             grade: 'الصف الثالث الإعدادي',
             groupId: 'GRP-4',
             phone: '01145678901',
@@ -2761,8 +2651,8 @@ service cloud.firestore {
     let activeTab = 'dashboard';
     let currentFeeFilter = 'all';
 
-    function saveState() {
-      pushStateToFirestore();
+    function saveState(immediate = true) {
+      pushStateToFirestore(immediate);
     }
 
     // ========================================================== //
@@ -3234,7 +3124,7 @@ service cloud.firestore {
       document.getElementById('kpiAvgScore').textContent = `${avgScore}%`;
       document.getElementById('kpiPassRateSub').textContent = `نسبة النجاح: ${passRate}%`;
 
-      const grades = ['الصف الثالث الإعدادي', 'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'];
+      const grades = getAllGradesList();
       document.getElementById('gradeDistributionChart').innerHTML = grades.map(g => {
         const cnt = state.students.filter(s => s.grade === g).length;
         const pct = totalStudents > 0 ? Math.round((cnt / totalStudents) * 100) : 0;
@@ -3394,9 +3284,44 @@ service cloud.firestore {
     }
 
     // ========================================================== //
-    // 7. إدارة الطلاب (STUDENTS) — حفظ ومزامنة فورية مع Firestore
+    // 7. إدارة الصفوف الدراسية والطلاب (GRADES & STUDENTS)
     // ========================================================== //
+    function getAllGradesList() {
+      const fromState = Array.isArray(state.grades) ? state.grades : [];
+      const fromItems = [
+        ...state.students.map(s => s.grade),
+        ...state.groups.map(g => g.grade),
+        ...state.exams.map(e => e.grade)
+      ].filter(Boolean);
+      const merged = Array.from(new Set([...fromState, ...fromItems]));
+      return merged.length > 0 ? merged : ['الصف الثالث الإعدادي', 'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'];
+    }
+
+    function populateGradeSelects() {
+      const grades = getAllGradesList();
+      const optionsHtml = grades.map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+
+      ['studentGradeFilter', 'attendanceGradeSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const prev = el.value;
+          el.innerHTML = `<option value="">كل المراحل / الصفوف</option>` + optionsHtml;
+          if (grades.includes(prev)) el.value = prev;
+        }
+      });
+
+      ['studentGradeInput', 'groupGradeInput', 'examGradeInput', 'matGradeInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const prev = el.value;
+          el.innerHTML = optionsHtml;
+          if (grades.includes(prev)) el.value = prev;
+        }
+      });
+    }
+
     function populateGroupSelects() {
+      populateGradeSelects();
       const optionsHtml = state.groups.map(g => `<option value="${g.id}">${escapeHTML(g.name)} (${escapeHTML(g.grade)})</option>`).join('');
       const filterEl = document.getElementById('studentGroupFilter');
       if (filterEl) {
@@ -3444,12 +3369,18 @@ service cloud.firestore {
       tbody.innerHTML = filtered.map(s => {
         const grp = getGroupById(s.groupId);
         const fee = getStudentFeeStatus(s);
+        const genderLabel = s.gender === 'أنثى' ? 'أنثى' : 'ذكر';
+        const genderBadge = genderLabel === 'أنثى'
+          ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+          : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+
         return `
           <tr class="hover:bg-navy-800/40 transition">
             <td class="py-3.5 px-4 font-extrabold text-tealbrand-300">${escapeHTML(s.code)}</td>
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-extrabold text-white">${escapeHTML(s.name)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${genderBadge}">${genderLabel === 'أنثى' ? '👧 أنثى' : '👦 ذكر'}</span>
                 <button onclick="openDirectWhatsappModal('${s.id}', 'student')" title="واتساب الطالب" class="wa-btn px-2 py-0.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1">
                   <span>💬</span><span>طالب</span>
                 </button>
@@ -3480,7 +3411,7 @@ service cloud.firestore {
                 <button onclick="openStudentReportModal('${s.id}')" title="تقرير المتابعة الشهري" class="px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-purple-600 text-purple-300 hover:text-white text-xs font-bold transition">📊 تقرير</button>
                 <button onclick="openStudentProfile('${s.id}')" class="px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-sky-600 text-sky-300 hover:text-white text-xs font-bold transition">ملف</button>
                 <button onclick="openStudentModal('${s.id}')" class="px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-xs font-bold transition">تعديل</button>
-                <button onclick="openConfirmModal('حذف طالب', 'هل أنت متأكد من حذف الطالب؟', () => deleteStudent('${s.id}'))" class="admin-only-el px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">حذف</button>
+                <button onclick="openConfirmModal('حذف طالب', 'هل أنت متأكد من حذف الطالب نهائياً؟', () => deleteStudent('${s.id}'))" class="admin-only-el px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">حذف</button>
               </div>
             </td>
           </tr>
@@ -3509,6 +3440,7 @@ service cloud.firestore {
         document.getElementById('studentModalTitle').textContent = 'تعديل بيانات الطالب';
         document.getElementById('editStudentId').value = s.id;
         document.getElementById('studentNameInput').value = s.name;
+        document.getElementById('studentGenderInput').value = s.gender === 'أنثى' ? 'أنثى' : 'ذكر';
         document.getElementById('studentCodeInput').value = s.code;
         document.getElementById('studentGradeInput').value = s.grade;
         document.getElementById('studentGroupInput').value = s.groupId;
@@ -3520,6 +3452,7 @@ service cloud.firestore {
         document.getElementById('studentNotesInput').value = s.notes || '';
       } else {
         document.getElementById('studentModalTitle').textContent = 'إضافة طالب جديد';
+        document.getElementById('studentGenderInput').value = 'ذكر';
         document.getElementById('studentCodeInput').value = `HD-${101 + state.students.length}`;
       }
       openModal('studentModal');
@@ -3530,6 +3463,7 @@ service cloud.firestore {
       const editId = document.getElementById('editStudentId').value;
       const payload = {
         name: document.getElementById('studentNameInput').value.trim(),
+        gender: document.getElementById('studentGenderInput').value || 'ذكر',
         code: document.getElementById('studentCodeInput').value.trim(),
         grade: document.getElementById('studentGradeInput').value,
         groupId: document.getElementById('studentGroupInput').value,
@@ -3566,15 +3500,15 @@ service cloud.firestore {
       renderAll();
     });
 
-    function deleteStudent(studentId) {
+    async function deleteStudent(studentId) {
       soundEngine.play('delete');
       const stu = getStudentById(studentId);
       state.students = state.students.filter(s => s.id !== studentId);
-      deleteStudentFromFirestore(studentId);
-      logSecurityEvent(`حذف سجل طالب: ${stu ? stu.name : studentId}`, 'warn');
-      saveState();
+      await deleteStudentFromFirestore(studentId);
+      logSecurityEvent(`حذف سجل طالب نهائياً: ${stu ? stu.name : studentId}`, 'warn');
+      saveState(true);
       renderAll();
-      showToast(`تم حذف الطالب "${stu ? stu.name : ''}" من السحابة`, 'warning');
+      showToast(`تم حذف الطالب "${stu ? stu.name : ''}" نهائياً من السحابة`, 'warning');
     }
 
     function openStudentProfile(studentId) {
@@ -3582,53 +3516,9 @@ service cloud.firestore {
       if (!s) return;
       const grp = getGroupById(s.groupId);
       const fee = getStudentFeeStatus(s);
+      const genderLabel = s.gender === 'أنثى' ? '👧 أنثى' : '👦 ذكر';
       document.getElementById('profileStudentName').textContent = `${s.name} (${s.code})`;
-      document.getElementById('profileStudentMeta').textContent = `${s.grade} • ${grp.name}`;
-
-      const examRows = state.exams.map(ex => {
-        const sc = ex.grades ? ex.grades[s.id] : undefined;
-        if (sc === undefined || sc === '') return '';
-        return `<div class="flex justify-between p-2.5 rounded-xl bg-navy-950 border border-navy-800 text-xs"><span class="text-slate-200 font-bold">${escapeHTML(ex.title)}</span><span class="text-sky-300 font-extrabold">${escapeHTML(sc)} / ${escapeHTML(ex.maxScore)}</span></div>`;
-      }).filter(Boolean).join('') || `<p class="text-xs text-slate-400">لا توجد درجات مسجلة لهذا الطالب بعد</p>`;
-
-      document.getElementById('studentProfileBody').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-navy-950 border border-navy-800 space-y-1.5">
-            <p class="text-slate-400">هاتف الطالب: <strong class="text-white" dir="ltr">${escapeHTML(s.phone || 'غير مسجل')}</strong></p>
-            <p class="text-slate-400">هاتف ولي الأمر: <strong class="text-emerald-300" dir="ltr">${escapeHTML(s.parentPhone)}</strong></p>
-            <p class="text-slate-400">حالة الاشتراك: <strong class="text-tealbrand-300">${escapeHTML(s.status)}</strong></p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-navy-950 border border-navy-800 space-y-1.5">
-            <p class="text-slate-400">المصاريف المطلوبة: <strong class="text-white">${formatEGP(fee.total)}</strong></p>
-            <p class="text-slate-400">المدفوع: <strong class="text-tealbrand-300">${formatEGP(fee.paid)}</strong></p>
-            <p class="text-slate-400">المتبقي: <strong class="text-goldbrand-400">${formatEGP(fee.remaining)}</strong></p>
-          </div>
-        </div>
-        ${s.notes ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">📝 ملاحظات: ${escapeHTML(s.notes)}</div>` : ''}
-        <div class="space-y-2">
-          <h4 class="text-xs font-extrabold text-slate-300">نتائج الامتحانات:</h4>
-          ${examRows}
-        </div>
-        <div class="flex flex-wrap gap-2 pt-2">
-          <button onclick="closeModal('studentProfileModal'); openStudentIdCardModal('${s.id}');" class="flex-1 py-2.5 px-3 rounded-xl bg-tealbrand-600/25 border border-tealbrand-500/40 text-tealbrand-200 text-xs font-extrabold">🪪 كارنيه الطالب و QR</button>
-          <button onclick="closeModal('studentProfileModal'); openStudentReportModal('${s.id}');" class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600/25 border border-purple-500/40 text-purple-200 text-xs font-extrabold">📊 التقرير الشامل الشهري</button>
-          <button onclick="closeModal('studentProfileModal'); openDirectWhatsappModal('${s.id}', 'parent');" class="wa-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold">💬 واتساب ولي الأمر</button>
-          <button onclick="closeModal('studentProfileModal'); openDirectWhatsappModal('${s.id}', 'student');" class="wa-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold">💬 واتساب الطالب</button>
-        </div>
-      `;
-      openModal('studentProfileModal');
-    }
-
-    // ========================================================== //
-    // 8. الحضور والغياب + باركود QR + متابعة الواجب المنزلي
-    // ========================================================== //
-    function handleQuickBarcodeScan(e) {
-      e.preventDefault();
-      const input = document.getElementById('quickBarcodeInput');
-      const code = (input.value || '').trim().toUpperCase();
-      if (!code) return;
-
-      const stu = state.students.find(s => s.code.toUpperCase() === code || s.id.toUpperCase() === code);
+      document.getElementById('profileStudentMeta').textContent = `${genderLabel} • ${s.grade} • ${grp.name}`;
       const alertBox = document.getElementById('barcodeScanAlertBox');
 
       if (!stu) {
@@ -3864,96 +3754,244 @@ service cloud.firestore {
     });
 
     // ========================================================== //
-    // 9. الحسابات والمصاريف (FEES & TRANSACTIONS)
+    // 11. المجموعات والجداول والصفوف الدراسية (GROUPS & GRADES)
     // ========================================================== //
-    function renderFees() {
-      let totalDue = 0, totalPaid = 0, totalRem = 0;
-      state.students.forEach(s => {
-        const f = getStudentFeeStatus(s);
-        totalDue += f.total;
-        totalPaid += f.paid;
-        totalRem += f.remaining;
-      });
-      document.getElementById('feesTotalDue').textContent = formatEGP(totalDue);
-      document.getElementById('feesTotalPaid').textContent = formatEGP(totalPaid);
-      document.getElementById('feesTotalRemaining').textContent = formatEGP(totalRem);
+    function renderGradesManager() {
+      const container = document.getElementById('gradesManagementGrid');
+      if (!container) return;
+      const grades = getAllGradesList();
 
-      const q = (document.getElementById('feesSearchInput')?.value || '').trim().toLowerCase();
-      const list = state.students.filter(s => {
-        const f = getStudentFeeStatus(s);
-        const matchFilter = currentFeeFilter === 'all' || f.label === currentFeeFilter;
-        const matchQ = !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q);
-        return matchFilter && matchQ;
-      });
-
-      document.getElementById('feesTableBody').innerHTML = list.map(s => {
-        const f = getStudentFeeStatus(s);
-        const grp = getGroupById(s.groupId);
-        const feeWaMsg = `السلام عليكم ورحمة الله وبركاته،\nنذكركم بوجود مبلغ متبقي (${formatEGP(f.remaining)}) من مصاريف الطالب/ة *${s.name}* في *${state.settings.centerName}* (${grp.name}).`;
+      container.innerHTML = grades.map(g => {
+        const stuCount = state.students.filter(s => s.grade === g).length;
+        const grpCount = state.groups.filter(grp => grp.grade === g).length;
+        const safeArg = JSON.stringify(g);
         return `
-          <tr class="hover:bg-navy-800/35 transition">
-            <td class="py-3.5 px-4">
-              <p class="font-extrabold text-white">${escapeHTML(s.name)}</p>
-              <p class="text-[11px] text-tealbrand-300">${escapeHTML(s.code)}</p>
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-300">${escapeHTML(s.grade)}<br><span class="text-slate-400">${escapeHTML(grp.name)}</span></td>
-            <td class="py-3.5 px-4 font-bold text-white">${formatEGP(f.total)}</td>
-            <td class="py-3.5 px-4 font-bold text-tealbrand-300">${formatEGP(f.paid)}</td>
-            <td class="py-3.5 px-4 font-extrabold text-goldbrand-400">${formatEGP(f.remaining)}</td>
-            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${f.badgeClass}">${f.label}</span></td>
-            <td class="py-3.5 px-4 text-center">
-              <div class="inline-flex flex-wrap justify-center gap-1.5">
-                <button onclick="openPaymentModal('${s.id}', 'collect')" class="px-2.5 py-1.5 rounded-lg bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-950 text-xs font-extrabold transition">تحصيل</button>
-                <button onclick="openPaymentModal('${s.id}', 'edit')" class="admin-only-el px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-sky-600 text-sky-300 hover:text-white text-xs font-bold transition">تعديل رصيد</button>
-                <button onclick='openDirectWhatsappModal("${s.id}", "parent", ${JSON.stringify(feeWaMsg)})' class="wa-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">💬 تذكير</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('transactionsTableBody').innerHTML = state.transactions.map(tx => {
-        const stu = getStudentById(tx.studentId);
-        return `
-          <tr class="hover:bg-navy-800/35 transition">
-            <td class="py-3 px-4 font-extrabold text-goldbrand-300">${escapeHTML(tx.receiptNo)}</td>
-            <td class="py-3 px-4 font-bold text-white">${stu ? escapeHTML(stu.name) : 'طالب محذوف'}</td>
-            <td class="py-3 px-4 text-slate-300">${escapeHTML(tx.description || 'سداد مصاريف')}</td>
-            <td class="py-3 px-4 font-extrabold text-tealbrand-300">${formatEGP(tx.amount)}</td>
-            <td class="py-3 px-4 text-slate-400">${escapeHTML(tx.date)}</td>
-            <td class="py-3 px-4 text-center">
-              <div class="inline-flex items-center gap-1.5">
-                <button onclick="openReceiptPreview('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-tealbrand-600 text-tealbrand-300 hover:text-white font-bold">إيصال</button>
-                <button onclick="openTransactionModal('${tx.id}')" class="admin-only-el px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 font-bold">تعديل</button>
-                <button onclick="deleteTransaction('${tx.id}')" class="admin-only-el px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white font-bold">حذف</button>
-              </div>
-            </td>
-          </tr>
+          <div class="p-3.5 rounded-xl bg-navy-950/80 border border-navy-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-white truncate">${escapeHTML(g)}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${stuCount} طالب • ${grpCount} مجموعة</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick='openGradeModal(${safeArg})' title="تعديل الصف بالكامل" class="px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-xs font-bold transition">✏️</button>
+              <button onclick='openConfirmModal("حذف صف دراسي", "هل تريد حذف هذا الصف من قائمة الصفوف؟", () => deleteGrade(${safeArg}))' title="حذف الصف" class="admin-only-el px-2 py-1.5 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">🗑️</button>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
+    function openGradeModal(oldGradeName = null) {
+      document.getElementById('gradeForm').reset();
+      document.getElementById('editOldGradeName').value = '';
+      if (oldGradeName) {
+        document.getElementById('gradeModalTitle').textContent = 'تعديل الصف الدراسي بالكامل';
+        document.getElementById('editOldGradeName').value = oldGradeName;
+        document.getElementById('gradeNameInput').value = oldGradeName;
+      } else {
+        document.getElementById('gradeModalTitle').textContent = 'إضافة صف دراسي جديد';
+      }
+      openModal('gradeModal');
+    }
+
+    document.getElementById('gradeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const oldName = document.getElementById('editOldGradeName').value.trim();
+      const newName = document.getElementById('gradeNameInput').value.trim();
+      if (!newName) return;
+
+      if (!Array.isArray(state.grades)) state.grades = getAllGradesList();
+
+      if (oldName) {
+        if (oldName !== newName) {
+          state.grades = state.grades.map(g => g === oldName ? newName : g);
+          state.grades = Array.from(new Set(state.grades));
+
+          state.students.forEach(s => {
+            if (s.grade === oldName) {
+              s.grade = newName;
+              saveStudentToFirestore(s);
+            }
+          });
+          state.groups.forEach(g => {
+            if (g.grade === oldName) g.grade = newName;
+          });
+          state.exams.forEach(ex => {
+            if (ex.grade === oldName) ex.grade = newName;
+          });
+          state.materials.forEach(m => {
+            if (m.grade === oldName) m.grade = newName;
+          });
+        }
+        showToast(`تم تعديل الصف إلى "${newName}" وتحديث كافة السجلات المرتبطة`);
+      } else {
+        if (!state.grades.includes(newName)) {
+          state.grades.push(newName);
+        }
+        showToast(`تم إضافة الصف "${newName}" بنجاح`);
+      }
+
+      saveState(true);
+      closeModal('gradeModal');
+      soundEngine.play('save');
+      renderAll();
+    });
+
+    function deleteGrade(gradeName) {
+      if (!Array.isArray(state.grades)) state.grades = getAllGradesList();
+      if (state.grades.length <= 1) {
+        soundEngine.play('alert');
+        showToast('يجب الإبقاء على صف دراسي واحد على الأقل في النظام', 'error');
+        return;
+      }
+      soundEngine.play('delete');
+      state.grades = state.grades.filter(g => g !== gradeName);
+      saveState(true);
+      renderAll();
+      showToast(`تم حذف الصف "${gradeName}" بنجاح`, 'warning');
+    }
+
+    function renderGroups() {
+      renderGradesManager();
+      const grid = document.getElementById('groupsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = state.groups.map(grp => {
+        const count = state.students.filter(s => s.groupId === grp.id).length;
+        const pct = Math.min(100, Math.round((count / Math.max(1, grp.capacity)) * 100));
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-tealbrand-500/15 text-tealbrand-300 border border-tealbrand-500/30">${escapeHTML(grp.grade)}</span>
+                  <h3 class="text-lg font-black text-white mt-1.5">${escapeHTML(grp.name)}</h3>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="openGroupModal('${grp.id}')" class="p-2 rounded-xl bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-xs font-bold transition">✏️</button>
+                  <button onclick="openConfirmModal('حذف مجموعة', 'هل أنت متأكد من حذف هذه المجموعة؟', () => deleteGroup('${grp.id}'))" class="admin-only-el p-2 rounded-xl bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">🗑️</button>
+                </div>
+              </div>
+              <div class="space-y-1 text-xs text-slate-300 pt-1">
+                <p>👨‍🏫 المحاضر: <strong class="text-white">${escapeHTML(grp.teacher)}</strong></p>
+                <p>🏛️ القاعة: <strong class="text-white">${escapeHTML(grp.room)}</strong></p>
+                <p>⏰ المواعيد: <strong class="text-goldbrand-300">${escapeHTML(grp.schedule)}</strong></p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <p>💵 الاشتراك الشهري: <strong class="text-tealbrand-300">${formatEGP(grp.defaultFee || 0)}</strong></p>
+                  <p>🎟️ سعر الحصة: <strong class="text-goldbrand-300">${formatEGP(grp.sessionPrice || 0)}</strong></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-navy-800">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-slate-400">الطلاب المسجلون</span>
+                <span class="text-white">${count} / ${grp.capacity} طالب (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-tealbrand-400 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
+              </div>
+              <button onclick="switchTab('whatsapp'); applyWaQuickGroup('${grp.id}');" class="wa-btn w-full py-2 rounded-xl text-xs font-extrabold mt-2">
+                💬 مراسلة طلاب المجموعة عبر واتساب
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGroupModal(groupId = null) {
+      populateGradeSelects();
+      document.getElementById('groupForm').reset();
+      document.getElementById('editGroupId').value = '';
+      if (groupId) {
+        const g = getGroupById(groupId);
+        document.getElementById('groupModalTitle').textContent = 'تعديل بيانات المجموعة';
+        document.getElementById('editGroupId').value = g.id;
+        document.getElementById('groupNameInput').value = g.name;
+        document.getElementById('groupGradeInput').value = g.grade;
+        document.getElementById('groupTeacherInput').value = g.teacher;
+        document.getElementById('groupRoomInput').value = g.room;
+        document.getElementById('groupScheduleInput').value = g.schedule;
+        document.getElementById('groupCapacityInput').value = g.capacity;
+        document.getElementById('groupDefaultFeeInput').value = g.defaultFee ?? 350;
+        document.getElementById('groupSessionPriceInput').value = g.sessionPrice ?? 50;
+      } else {
+        document.getElementById('groupModalTitle').textContent = 'إضافة مجموعة جديدة';
+        document.getElementById('groupSessionPriceInput').value = 50;
+      }
+      openModal('groupModal');
+    }
+
+    document.getElementById('groupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const editId = document.getElementById('editGroupId').value;
+      const payload = {
+        name: document.getElementById('groupNameInput').value.trim(),
+        grade: document.getElementById('groupGradeInput').value,
+        teacher: document.getElementById('groupTeacherInput').value.trim(),
+        room: document.getElementById('groupRoomInput').value.trim(),
+        schedule: document.getElementById('groupScheduleInput').value.trim(),
+        capacity: Number(document.getElementById('groupCapacityInput').value || 35),
+        defaultFee: Number(document.getElementById('groupDefaultFeeInput').value || 350),
+        sessionPrice: Number(document.getElementById('groupSessionPriceInput').value || 0)
+      };
+      if (!payload.name) return;
+
+      if (editId) {
+        const idx = state.groups.findIndex(g => g.id === editId);
+        if (idx !== -1) state.groups[idx] = { ...state.groups[idx], ...payload };
+      } else {
+        state.groups.push({ id: 'GRP-' + Date.now(), ...payload });
+      }
+      saveState(true);
+      closeModal('groupModal');
+      soundEngine.play('save');
+      renderAll();
+      showToast('تم حفظ بيانات المجموعة وسعر الحصة بنجاح');
+    });
+
+    function deleteGroup(groupId) {
+      soundEngine.play('delete');
+      state.groups = state.groups.filter(g => g.id !== groupId);
+      saveState(true);
+      renderAll();
+      showToast('تم حذف المجموعة نهائياً', 'warning');
+    }
+
+    document.querySelectorAll('.fee-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        soundEngine.play('click');
+        currentFeeFilter = btn.dataset.feeFilter;
+        document.querySelectorAll('.fee-filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-tealbrand-600 text-white transition'
+            : 'fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition';
+        });
+        renderFees();
+      });
+    });
+
     function openPaymentModal(studentId, mode = 'collect') {
-      const stu = getStudentById(studentId);
-      if (!stu) return;
-      const fee = getStudentFeeStatus(stu);
-      document.getElementById('paymentStudentId').value = stu.id;
+      const s = getStudentById(studentId);
+      if (!s) return;
+      const f = getStudentFeeStatus(s);
+      document.getElementById('paymentStudentId').value = s.id;
       document.getElementById('paymentMode').value = mode;
-      document.getElementById('paymentStudentName').textContent = `${stu.name} (${stu.code})`;
-      document.getElementById('paymentCurrentRemaining').textContent = formatEGP(fee.remaining);
+      document.getElementById('paymentStudentName').textContent = `${s.name} (${s.code})`;
+      document.getElementById('paymentCurrentRemaining').textContent = formatEGP(f.remaining);
 
       if (mode === 'edit') {
         document.getElementById('paymentModalTitle').innerHTML = `<span>✏️</span><span>تعديل رصيد الطالب مباشرة</span>`;
         document.getElementById('collectAmountGroup').classList.add('hidden');
         document.getElementById('directBalanceGroup').classList.remove('hidden');
-        document.getElementById('directFeeTotalInput').value = fee.total;
-        document.getElementById('directFeePaidInput').value = fee.paid;
+        document.getElementById('directFeeTotalInput').value = f.total;
+        document.getElementById('directFeePaidInput').value = f.paid;
         document.getElementById('paymentSubmitBtn').textContent = 'حفظ تعديل الرصيد';
       } else {
         document.getElementById('paymentModalTitle').innerHTML = `<span>💰</span><span>تحصيل مصاريف دراسية</span>`;
         document.getElementById('collectAmountGroup').classList.remove('hidden');
         document.getElementById('directBalanceGroup').classList.add('hidden');
-        document.getElementById('paymentAmountInput').value = fee.remaining > 0 ? fee.remaining : 100;
+        document.getElementById('paymentAmountInput').value = f.remaining > 0 ? f.remaining : 100;
         document.getElementById('paymentSubmitBtn').textContent = 'تأكيد السداد وإصدار إيصال';
       }
       openModal('paymentModal');
@@ -3961,56 +3999,57 @@ service cloud.firestore {
 
     document.getElementById('paymentForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      const stuId = document.getElementById('paymentStudentId').value;
+      const studentId = document.getElementById('paymentStudentId').value;
       const mode = document.getElementById('paymentMode').value;
-      const stu = getStudentById(stuId);
-      if (!stu) return;
+      const s = getStudentById(studentId);
+      if (!s) return;
 
       if (mode === 'edit') {
-        stu.feeTotal = Number(document.getElementById('directFeeTotalInput').value || 0);
-        stu.feePaid = Number(document.getElementById('directFeePaidInput').value || 0);
-        saveStudentToFirestore(stu);
+        s.feeTotal = Number(document.getElementById('directFeeTotalInput').value || 0);
+        s.feePaid = Number(document.getElementById('directFeePaidInput').value || 0);
+        saveStudentToFirestore(s);
         saveState();
         closeModal('paymentModal');
         soundEngine.play('save');
         renderAll();
-        showToast('تم تحديث رصيد الطالب بنجاح');
-      } else {
-        const amount = Number(document.getElementById('paymentAmountInput').value || 0);
-        if (amount <= 0) return;
-        stu.feePaid = Number(stu.feePaid || 0) + amount;
-        saveStudentToFirestore(stu);
-        const newTx = {
-          id: 'TX-' + Date.now(),
-          receiptNo: `REC-${1001 + state.transactions.length}`,
-          studentId: stu.id,
-          amount,
-          date: getTodayISO(),
-          description: 'تحصيل مصاريف دراسية'
-        };
-        state.transactions.unshift(newTx);
-        saveState();
-        closeModal('paymentModal');
-        soundEngine.play('payment');
-        renderAll();
-        openReceiptPreview(newTx.id);
-        showToast(`تم تحصيل ${formatEGP(amount)} بنجاح`);
+        showToast('تم تعديل رصيد الطالب وحفظه في Firestore');
+        return;
       }
+
+      const amount = Number(document.getElementById('paymentAmountInput').value || 0);
+      if (amount <= 0) return;
+
+      s.feePaid = Number(s.feePaid || 0) + amount;
+      const newTx = {
+        id: 'TX-' + Date.now(),
+        receiptNo: `REC-${1001 + state.transactions.length}`,
+        studentId: s.id,
+        amount,
+        date: getTodayISO(),
+        description: 'تحصيل مصاريف دراسية'
+      };
+      state.transactions.unshift(newTx);
+      saveStudentToFirestore(s);
+      saveState();
+      closeModal('paymentModal');
+      soundEngine.play('payment');
+      renderAll();
+      openReceiptPreview(newTx.id);
+      showToast(`تم تحصيل ${formatEGP(amount)} بنجاح`);
     });
 
     function openTransactionModal(txId = null) {
-      const sel = document.getElementById('txStudentSelect');
-      sel.innerHTML = state.students.map(s => `<option value="${s.id}">${escapeHTML(s.name)} (${escapeHTML(s.code)})</option>`).join('');
       document.getElementById('transactionForm').reset();
       document.getElementById('editTransactionId').value = '';
       document.getElementById('txDateInput').value = getTodayISO();
+      document.getElementById('txStudentSelect').innerHTML = state.students.map(s => `<option value="${s.id}">${escapeHTML(s.name)} (${escapeHTML(s.code)})</option>`).join('');
 
       if (txId) {
         const tx = state.transactions.find(t => t.id === txId);
         if (tx) {
           document.getElementById('transactionModalTitle').textContent = 'تعديل معاملة مالية';
           document.getElementById('editTransactionId').value = tx.id;
-          sel.value = tx.studentId;
+          document.getElementById('txStudentSelect').value = tx.studentId;
           document.getElementById('txAmountInput').value = tx.amount;
           document.getElementById('txDateInput').value = tx.date;
           document.getElementById('txDescriptionInput').value = tx.description || '';
@@ -4027,9 +4066,10 @@ service cloud.firestore {
       const studentId = document.getElementById('txStudentSelect').value;
       const amount = Number(document.getElementById('txAmountInput').value || 0);
       const date = document.getElementById('txDateInput').value || getTodayISO();
-      const description = document.getElementById('txDescriptionInput').value.trim() || 'دفعة مصاريف';
+      const description = document.getElementById('txDescriptionInput').value.trim() || 'دفعة مالية';
 
-      if (amount <= 0) return;
+      if (!studentId || amount <= 0) return;
+      const stu = getStudentById(studentId);
 
       if (editId) {
         const idx = state.transactions.findIndex(t => t.id === editId);
@@ -4040,16 +4080,13 @@ service cloud.firestore {
             oldStu.feePaid = Math.max(0, Number(oldStu.feePaid || 0) - Number(oldTx.amount || 0));
             saveStudentToFirestore(oldStu);
           }
-
-          state.transactions[idx] = { ...oldTx, studentId, amount, date, description };
-          const newStu = getStudentById(studentId);
-          if (newStu) {
-            newStu.feePaid = Number(newStu.feePaid || 0) + amount;
-            saveStudentToFirestore(newStu);
+          if (stu) {
+            stu.feePaid = Number(stu.feePaid || 0) + amount;
+            saveStudentToFirestore(stu);
           }
+          state.transactions[idx] = { ...oldTx, studentId, amount, date, description };
         }
       } else {
-        const stu = getStudentById(studentId);
         if (stu) {
           stu.feePaid = Number(stu.feePaid || 0) + amount;
           saveStudentToFirestore(stu);
@@ -4068,13 +4105,12 @@ service cloud.firestore {
       closeModal('transactionModal');
       soundEngine.play('payment');
       renderAll();
-      showToast('تم حفظ المعاملة المالية وتحديث رصيد الطالب');
+      showToast('تم حفظ المعاملة المالية وتحديث رصيد الطالب سحابياً');
     });
 
     function deleteTransaction(txId) {
       const tx = state.transactions.find(t => t.id === txId);
       if (!tx) return;
-      soundEngine.play('delete');
       const stu = getStudentById(tx.studentId);
       if (stu) {
         stu.feePaid = Math.max(0, Number(stu.feePaid || 0) - Number(tx.amount || 0));
@@ -4082,37 +4118,41 @@ service cloud.firestore {
       }
       state.transactions = state.transactions.filter(t => t.id !== txId);
       saveState();
+      soundEngine.play('delete');
       renderAll();
-      showToast('تم حذف المعاملة وإعادة احتساب رصيد الطالب', 'warning');
+      showToast('تم حذف الإيصال وإعادة حساب رصيد الطالب', 'warning');
     }
 
     function openReceiptPreview(txId) {
       const tx = state.transactions.find(t => t.id === txId);
       if (!tx) return;
       const stu = getStudentById(tx.studentId);
+      const fee = stu ? getStudentFeeStatus(stu) : { total: 0, paid: 0, remaining: 0 };
+
       document.getElementById('receiptCenterTitle').textContent = `${state.settings.centerLogo || '🐋'} ${state.settings.centerName}`;
       document.getElementById('receiptNumber').textContent = `#${tx.receiptNo}`;
       document.getElementById('receiptDetails').innerHTML = `
-        <div class="flex justify-between"><span>اسم الطالب:</span><strong>${stu ? escapeHTML(stu.name) : '—'}</strong></div>
-        <div class="flex justify-between"><span>كود الطالب:</span><strong>${stu ? escapeHTML(stu.code) : '—'}</strong></div>
-        <div class="flex justify-between"><span>البيان:</span><strong>${escapeHTML(tx.description || 'سداد مصاريف')}</strong></div>
-        <div class="flex justify-between"><span>المبلغ المدفوع:</span><strong class="text-emerald-700">${formatEGP(tx.amount)}</strong></div>
-        <div class="flex justify-between"><span>التاريخ:</span><strong>${escapeHTML(tx.date)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">اسم الطالب:</span><strong>${stu ? escapeHTML(stu.name) : '—'}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">الكود والمرحلة:</span><strong>${stu ? `${escapeHTML(stu.code)} — ${escapeHTML(stu.grade)}` : '—'}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">البيان:</span><strong>${escapeHTML(tx.description)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">تاريخ السداد:</span><strong>${escapeHTML(tx.date)}</strong></div>
+        <div class="flex justify-between text-sm pt-2 border-t border-slate-200"><span class="font-bold">المبلغ المدفوع:</span><strong class="text-emerald-700">${formatEGP(tx.amount)}</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">المتبقي على الطالب:</span><strong>${formatEGP(fee.remaining)}</strong></div>
       `;
       openModal('receiptModal');
     }
 
     // ========================================================== //
-    // 10. الامتحانات والدرجات (EXAMS & LEADERBOARD)
+    // 10. الامتحانات والدرجات ولوحة المتفوقين (EXAMS)
     // ========================================================== //
     function renderExams() {
-      const sel = document.getElementById('examSelector');
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = state.exams.map(ex => `<option value="${ex.id}">${escapeHTML(ex.title)} — ${escapeHTML(ex.grade)} (${escapeHTML(ex.maxScore)} درجة)</option>`).join('');
-      if (prev && state.exams.some(e => e.id === prev)) sel.value = prev;
+      const selector = document.getElementById('examSelector');
+      if (!selector) return;
+      const prevVal = selector.value;
+      selector.innerHTML = state.exams.map(ex => `<option value="${ex.id}">${escapeHTML(ex.title)} — ${escapeHTML(ex.grade)}</option>`).join('');
+      if (prevVal && state.exams.some(e => e.id === prevVal)) selector.value = prevVal;
 
-      const currentExam = state.exams.find(e => e.id === sel.value) || state.exams[0];
+      const currentExam = state.exams.find(e => e.id === selector.value) || state.exams[0];
       const metaEl = document.getElementById('selectedExamMeta');
       const tbody = document.getElementById('examGradesTableBody');
 
@@ -4124,43 +4164,46 @@ service cloud.firestore {
       }
 
       metaEl.innerHTML = `
-        <p class="text-xs font-extrabold text-sky-300">${escapeHTML(currentExam.subject)}</p>
-        <p class="text-[11px] text-slate-400">الدرجة العظمى: <strong class="text-white">${escapeHTML(currentExam.maxScore)}</strong> • ${escapeHTML(currentExam.date || '')}</p>
+        <p class="text-xs font-extrabold text-sky-300">${escapeHTML(currentExam.subject)} • الدرجة العظمى: ${currentExam.maxScore}</p>
+        <p class="text-[11px] text-slate-400">التاريخ: ${escapeHTML(currentExam.date || '—')}</p>
       `;
 
-      const eligibleStudents = state.students.filter(s => s.grade === currentExam.grade);
+      const stageStudents = state.students.filter(s => s.grade === currentExam.grade);
       const passPct = Number(state.settings.passPercent || 50);
 
-      tbody.innerHTML = eligibleStudents.map(s => {
+      tbody.innerHTML = stageStudents.map(s => {
         const rawScore = currentExam.grades ? currentExam.grades[s.id] : '';
-        const hasScore = rawScore !== undefined && rawScore !== '';
-        const numScore = hasScore ? Number(rawScore) : null;
-        const pct = hasScore ? Math.round((numScore / Number(currentExam.maxScore)) * 100) : null;
+        const hasScore = rawScore !== undefined && rawScore !== '' && !isNaN(Number(rawScore));
+        const pct = hasScore ? Math.round((Number(rawScore) / Number(currentExam.maxScore)) * 100) : null;
         const passed = pct !== null && pct >= passPct;
-        const examWaMsg = hasScore
-          ? `السلام عليكم ورحمة الله وبركاته،\nنتيجة الطالب/ة *${s.name}* في (${currentExam.title}) بسنتر *${state.settings.centerName}* هي: *${numScore} من ${currentExam.maxScore}* (${pct}%).`
-          : '';
+        const examWaMsg = `السلام عليكم ورحمة الله وبركاته،\nنتيجة الطالب/ة *${s.name}* في *${currentExam.title}* بسنتر *${state.settings.centerName}* هي: *${rawScore} من ${currentExam.maxScore}* (${pct}%).`;
 
         return `
           <tr class="hover:bg-navy-800/35 transition">
             <td class="py-3.5 px-4">
               <p class="font-extrabold text-white">${escapeHTML(s.name)}</p>
-              <p class="text-[11px] text-tealbrand-300">${escapeHTML(s.code)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHTML(s.code)} • ${escapeHTML(getGroupById(s.groupId).name)}</p>
             </td>
             <td class="py-3.5 px-4">
-              <input id="gradeInput_${s.id}" type="number" min="0" max="${currentExam.maxScore}" value="${hasScore ? escapeHTML(numScore) : ''}" placeholder="0 - ${currentExam.maxScore}" class="w-24 px-3 py-1.5 rounded-xl text-sm font-bold text-center focus:outline-none focus:border-sky-400" />
+              <div class="inline-flex items-center gap-1.5">
+                <input id="gradeInput_${s.id}" type="number" min="0" max="${currentExam.maxScore}" value="${hasScore ? escapeHTML(rawScore) : ''}" placeholder="—" class="w-20 px-2.5 py-1.5 rounded-xl text-center text-sm font-extrabold focus:outline-none focus:border-sky-400" />
+                <span class="text-xs text-slate-400">/ ${currentExam.maxScore}</span>
+              </div>
             </td>
-            <td class="py-3.5 px-4 text-xs font-extrabold text-sky-300">${pct !== null ? `${pct}%` : '—'}</td>
+            <td class="py-3.5 px-4 text-xs font-extrabold ${pct === null ? 'text-slate-400' : passed ? 'text-sky-300' : 'text-rose-300'}">
+              ${pct !== null ? `${pct}%` : 'لم يُرصد'}
+            </td>
             <td class="py-3.5 px-4">
               ${pct === null
-                ? `<span class="text-xs text-slate-400">لم يُرصد</span>`
-                : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${passed ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${passed ? 'ناجح' : 'راسب'}</span>`
-              }
+                ? `<span class="px-2.5 py-1 rounded-lg text-xs bg-navy-800 text-slate-400">معلق</span>`
+                : passed
+                  ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ناجح</span>`
+                  : `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/15 text-rose-300 border border-rose-500/30">يحتاج متابعة</span>`}
             </td>
             <td class="py-3.5 px-4 text-center">
               <div class="inline-flex items-center gap-1.5">
-                <button onclick="saveStudentExamGrade('${currentExam.id}', '${s.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">حفظ</button>
-                ${hasScore ? `<button onclick='openDirectWhatsappModal("${s.id}", "parent", ${JSON.stringify(examWaMsg)})' class="wa-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">💬</button>` : ''}
+                <button onclick="saveSingleStudentGrade('${currentExam.id}', '${s.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition">حفظ</button>
+                ${hasScore ? `<button onclick='openDirectWhatsappModal("${s.id}", "parent", ${JSON.stringify(examWaMsg)})' class="wa-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">💬 إرسال</button>` : ''}
               </div>
             </td>
           </tr>
@@ -4170,51 +4213,52 @@ service cloud.firestore {
       renderLeaderboard();
     }
 
-    function saveStudentExamGrade(examId, studentId) {
+    function saveSingleStudentGrade(examId, studentId) {
       const ex = state.exams.find(e => e.id === examId);
       const inp = document.getElementById(`gradeInput_${studentId}`);
       if (!ex || !inp) return;
       if (!ex.grades) ex.grades = {};
       const val = inp.value.trim();
-      ex.grades[studentId] = val === '' ? '' : Number(val);
+      if (val === '') {
+        delete ex.grades[studentId];
+      } else {
+        ex.grades[studentId] = Math.min(Number(ex.maxScore), Math.max(0, Number(val)));
+      }
       saveState();
       soundEngine.play('save');
       renderExams();
       renderDashboard();
-      showToast('تم رصد الدرجة وتحديث لوحة المتفوقين');
+      showToast('تم حفظ درجة الطالب بنجاح');
     }
 
     function renderLeaderboard() {
-      const scoresByStudent = {};
-      state.exams.forEach(ex => {
-        const max = Number(ex.maxScore || 100);
-        Object.entries(ex.grades || {}).forEach(([stuId, sc]) => {
-          if (sc !== '' && sc !== null && !isNaN(Number(sc))) {
-            if (!scoresByStudent[stuId]) scoresByStudent[stuId] = [];
-            scoresByStudent[stuId].push((Number(sc) / max) * 100);
+      const el = document.getElementById('leaderboardList');
+      if (!el) return;
+      const ranked = state.students.map(s => {
+        let sumPct = 0, count = 0;
+        state.exams.forEach(ex => {
+          const sc = ex.grades ? ex.grades[s.id] : undefined;
+          if (sc !== undefined && sc !== '' && !isNaN(Number(sc))) {
+            sumPct += (Number(sc) / Number(ex.maxScore || 100)) * 100;
+            count++;
           }
         });
-      });
+        return { student: s, avg: count > 0 ? Math.round(sumPct / count) : -1 };
+      }).filter(item => item.avg >= 0).sort((a, b) => b.avg - a.avg).slice(0, 5);
 
-      const ranked = Object.entries(scoresByStudent).map(([stuId, arr]) => {
-        const stu = getStudentById(stuId);
-        const avg = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
-        return { stu, avg };
-      }).filter(item => item.stu).sort((a, b) => b.avg - a.avg).slice(0, 5);
-
-      const el = document.getElementById('leaderboardList');
       if (ranked.length === 0) {
-        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">ارصد درجات الطلاب لعرض لوحة المتفوقين</p>`;
+        el.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">رصد الدرجات يُظهر المتفوقين هنا تلقائياً</p>`;
         return;
       }
-      const medals = ['🥇', '🥈', '🥉', '🏅', '🏅'];
+
+      const medals = ['🥇', '🥈', '🥉', '🏅', '⭐'];
       el.innerHTML = ranked.map((item, idx) => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-navy-950/80 border border-goldbrand-400/20">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-navy-950/80 border border-goldbrand-400/25">
           <div class="flex items-center gap-2.5">
-            <span class="text-lg">${medals[idx] || '🏅'}</span>
+            <span class="text-lg">${medals[idx] || '⭐'}</span>
             <div>
-              <p class="text-xs font-extrabold text-white">${escapeHTML(item.stu.name)}</p>
-              <p class="text-[11px] text-slate-400">${escapeHTML(item.stu.grade)}</p>
+              <p class="text-xs font-extrabold text-white">${escapeHTML(item.student.name)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHTML(item.student.grade)}</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-lg bg-goldbrand-400/15 text-goldbrand-300 text-xs font-black">${item.avg}%</span>
@@ -4222,21 +4266,18 @@ service cloud.firestore {
       `).join('');
     }
 
-    function openExamModal(examId = null) {
+    function openExamModal(examObj = null) {
       document.getElementById('examForm').reset();
       document.getElementById('editExamId').value = '';
       document.getElementById('examDateInput').value = getTodayISO();
-      if (examId) {
-        const ex = state.exams.find(e => e.id === examId);
-        if (ex) {
-          document.getElementById('examModalTitle').textContent = 'تعديل بيانات الامتحان';
-          document.getElementById('editExamId').value = ex.id;
-          document.getElementById('examTitleInput').value = ex.title;
-          document.getElementById('examSubjectInput').value = ex.subject;
-          document.getElementById('examGradeInput').value = ex.grade;
-          document.getElementById('examMaxScoreInput').value = ex.maxScore;
-          document.getElementById('examDateInput').value = ex.date || getTodayISO();
-        }
+      if (examObj) {
+        document.getElementById('examModalTitle').textContent = 'تعديل بيانات الامتحان';
+        document.getElementById('editExamId').value = examObj.id;
+        document.getElementById('examTitleInput').value = examObj.title;
+        document.getElementById('examSubjectInput').value = examObj.subject;
+        document.getElementById('examGradeInput').value = examObj.grade;
+        document.getElementById('examMaxScoreInput').value = examObj.maxScore;
+        document.getElementById('examDateInput').value = examObj.date || getTodayISO();
       } else {
         document.getElementById('examModalTitle').textContent = 'إنشاء امتحان جديد';
       }
@@ -4245,18 +4286,21 @@ service cloud.firestore {
 
     function openEditCurrentExamModal() {
       const id = document.getElementById('examSelector')?.value;
-      if (id) openExamModal(id);
+      const ex = state.exams.find(e => e.id === id);
+      if (ex) openExamModal(ex);
     }
 
     function deleteCurrentExam() {
       const id = document.getElementById('examSelector')?.value;
       if (!id) return;
-      soundEngine.play('delete');
-      state.exams = state.exams.filter(e => e.id !== id);
-      saveState();
-      renderExams();
-      renderDashboard();
-      showToast('تم حذف الامتحان', 'warning');
+      openConfirmModal('حذف امتحان', 'هل تريد حذف هذا الامتحان وجميع درجاته المرصودة؟', () => {
+        state.exams = state.exams.filter(e => e.id !== id);
+        saveState();
+        soundEngine.play('delete');
+        renderExams();
+        renderDashboard();
+        showToast('تم حذف الامتحان', 'warning');
+      });
     }
 
     document.getElementById('examForm').addEventListener('submit', function (e) {
@@ -4269,17 +4313,20 @@ service cloud.firestore {
         maxScore: Number(document.getElementById('examMaxScoreInput').value || 50),
         date: document.getElementById('examDateInput').value || getTodayISO()
       };
+      if (!payload.title) return;
+
       if (editId) {
-        const idx = state.exams.findIndex(e => e.id === editId);
+        const idx = state.exams.findIndex(ex => ex.id === editId);
         if (idx !== -1) state.exams[idx] = { ...state.exams[idx], ...payload };
       } else {
-        state.exams.unshift({ id: 'EXM-' + Date.now(), ...payload, grades: {} });
+        const newEx = { id: 'EXM-' + Date.now(), ...payload, grades: {} };
+        state.exams.unshift(newEx);
       }
       saveState();
       closeModal('examModal');
       soundEngine.play('save');
       renderExams();
-      showToast('تم حفظ الامتحان بنجاح');
+      showToast('تم حفظ بيانات الامتحان');
     });
 
     // ========================================================== //
@@ -4288,52 +4335,46 @@ service cloud.firestore {
     function renderGroups() {
       const grid = document.getElementById('groupsGrid');
       if (!grid) return;
-      grid.innerHTML = state.groups.map(g => {
-        const members = state.students.filter(s => s.groupId === g.id);
-        const cap = Number(g.capacity || 35);
-        const pct = Math.min(100, Math.round((members.length / cap) * 100));
+
+      grid.innerHTML = state.groups.map(grp => {
+        const count = state.students.filter(s => s.groupId === grp.id).length;
+        const pct = Math.min(100, Math.round((count / Math.max(1, grp.capacity)) * 100));
         return `
-          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 anim-enter">
-            <div class="space-y-2.5">
+          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="px-2.5 py-0.5 rounded-md bg-tealbrand-500/15 text-tealbrand-300 text-[11px] font-bold">${escapeHTML(g.grade)}</span>
-                  <h3 class="text-base font-black text-white mt-1.5">${escapeHTML(g.name)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-tealbrand-500/15 text-tealbrand-300 border border-tealbrand-500/30">${escapeHTML(grp.grade)}</span>
+                  <h3 class="text-lg font-black text-white mt-1.5">${escapeHTML(grp.name)}</h3>
                 </div>
-                <span class="text-xs font-extrabold text-goldbrand-300">${formatEGP(g.defaultFee || 350)}</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="openGroupModal('${grp.id}')" class="p-2 rounded-xl bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-xs font-bold transition">✏️</button>
+                  <button onclick="openConfirmModal('حذف مجموعة', 'هل أنت متأكد من حذف هذه المجموعة؟', () => deleteGroup('${grp.id}'))" class="admin-only-el p-2 rounded-xl bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">🗑️</button>
+                </div>
               </div>
-              <div class="text-xs text-slate-300 space-y-1 pt-1">
-                <p>👨‍🏫 المحاضر: <strong class="text-white">${escapeHTML(g.teacher)}</strong></p>
-                <p>🏛️ القاعة: <strong class="text-white">${escapeHTML(g.room)}</strong></p>
-                <p>⏰ المواعيد: <strong class="text-tealbrand-300">${escapeHTML(g.schedule)}</strong></p>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] font-bold mb-1">
-                  <span class="text-slate-400">الطلاب المسجلون</span>
-                  <span class="text-white">${members.length} / ${cap} (${pct}%)</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden">
-                  <div class="h-full bg-gradient-to-l from-tealbrand-400 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
-                </div>
+              <div class="space-y-1 text-xs text-slate-300 pt-1">
+                <p>👨‍🏫 المحاضر: <strong class="text-white">${escapeHTML(grp.teacher)}</strong></p>
+                <p>🏛️ القاعة: <strong class="text-white">${escapeHTML(grp.room)}</strong></p>
+                <p>⏰ المواعيد: <strong class="text-goldbrand-300">${escapeHTML(grp.schedule)}</strong></p>
+                <p>💵 الرسوم الافتراضية: <strong class="text-tealbrand-300">${formatEGP(grp.defaultFee || 0)}</strong></p>
               </div>
             </div>
-            <div class="flex items-center gap-2 pt-3 border-t border-navy-800">
-              <button onclick="openGroupWhatsAppBroadcast('${g.id}')" class="wa-btn flex-1 py-2 px-3 rounded-xl text-xs font-extrabold">💬 مراسلة الجروب</button>
-              <button onclick="openGroupModal('${g.id}')" class="py-2 px-3 rounded-xl bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-xs font-bold transition">تعديل</button>
-              <button onclick="deleteGroup('${g.id}')" class="admin-only-el py-2 px-3 rounded-xl bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold transition">حذف</button>
+
+            <div class="space-y-2 pt-3 border-t border-navy-800">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-slate-400">الطلاب المسجلون</span>
+                <span class="text-white">${count} / ${grp.capacity} طالب (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-navy-950 overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-tealbrand-400 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
+              </div>
+              <button onclick="switchTab('whatsapp'); applyWaQuickGroup('${grp.id}');" class="wa-btn w-full py-2 rounded-xl text-xs font-extrabold mt-2">
+                💬 مراسلة طلاب المجموعة عبر واتساب
+              </button>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function openGroupWhatsAppBroadcast(groupId) {
-      switchTab('whatsapp');
-      const sel = document.getElementById('waGroupQuickSelect');
-      if (sel) {
-        sel.value = groupId;
-        applyWaQuickGroup(groupId);
-      }
     }
 
     function openGroupModal(groupId = null) {
@@ -4348,7 +4389,7 @@ service cloud.firestore {
         document.getElementById('groupTeacherInput').value = g.teacher;
         document.getElementById('groupRoomInput').value = g.room;
         document.getElementById('groupScheduleInput').value = g.schedule;
-        document.getElementById('groupCapacityInput').value = g.capacity || 35;
+        document.getElementById('groupCapacityInput').value = g.capacity;
         document.getElementById('groupDefaultFeeInput').value = g.defaultFee || 350;
       } else {
         document.getElementById('groupModalTitle').textContent = 'إضافة مجموعة جديدة';
@@ -4368,6 +4409,8 @@ service cloud.firestore {
         capacity: Number(document.getElementById('groupCapacityInput').value || 35),
         defaultFee: Number(document.getElementById('groupDefaultFeeInput').value || 350)
       };
+      if (!payload.name) return;
+
       if (editId) {
         const idx = state.groups.findIndex(g => g.id === editId);
         if (idx !== -1) state.groups[idx] = { ...state.groups[idx], ...payload };
@@ -4390,63 +4433,64 @@ service cloud.firestore {
     }
 
     // ========================================================== //
-    // 11.5 إدارة الملازم والمذكرات (MATERIALS)
+    // 11.2 الملازم والمذكرات (MATERIALS & DELIVERY TRACKING)
     // ========================================================== //
     function renderMaterialsSection() {
-      const listEl = document.getElementById('materialsCardsList');
-      const selEl = document.getElementById('materialStudentSelector');
+      const cardsList = document.getElementById('materialsCardsList');
+      const selector = document.getElementById('materialStudentSelector');
       const tbody = document.getElementById('materialDeliveryTableBody');
-      if (!listEl || !selEl || !tbody) return;
+      if (!cardsList || !selector || !tbody) return;
 
-      const prevMatId = selEl.value;
-      selEl.innerHTML = state.materials.map(m => `<option value="${m.id}">${escapeHTML(m.title)} (${escapeHTML(m.grade)})</option>`).join('');
-      if (prevMatId && state.materials.some(m => m.id === prevMatId)) selEl.value = prevMatId;
+      const prevSelected = selector.value;
+      selector.innerHTML = state.materials.map(m => `<option value="${m.id}">${escapeHTML(m.title)} (${escapeHTML(m.grade)})</option>`).join('');
+      if (prevSelected && state.materials.some(m => m.id === prevSelected)) {
+        selector.value = prevSelected;
+      }
 
       if (state.materials.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا توجد ملازم مسجلة بعد</p>`;
+        cardsList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا توجد ملازم مضافة حالياً. اضغط "ملزمة جديدة" للبدء.</p>`;
         tbody.innerHTML = '';
         return;
       }
 
-      listEl.innerHTML = state.materials.map(m => {
-        const deliveredCount = (m.deliveredTo || []).length;
-        const remaining = Math.max(0, Number(m.stock || 0) - deliveredCount);
+      cardsList.innerHTML = state.materials.map(mat => {
+        const deliveredCount = (mat.deliveredTo || []).length;
+        const remainingStock = Math.max(0, Number(mat.stock || 0) - deliveredCount);
         return `
-          <div class="p-3.5 rounded-xl bg-navy-950/75 border border-navy-800 space-y-2">
+          <div class="p-4 rounded-xl bg-navy-950/75 border border-navy-800 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="text-xs font-extrabold text-white">${escapeHTML(m.title)}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(m.grade)} • السعر: <strong class="text-goldbrand-300">${Number(m.price) === 0 ? 'مجانية' : formatEGP(m.price)}</strong></p>
+                <h4 class="text-sm font-extrabold text-white">${escapeHTML(mat.title)}</h4>
+                <p class="text-[11px] text-tealbrand-300 font-bold">${escapeHTML(mat.grade)} • السعر: ${mat.price > 0 ? formatEGP(mat.price) : 'مجانية'}</p>
               </div>
               <div class="flex items-center gap-1">
-                <button onclick="openMaterialModal('${m.id}')" class="px-2 py-1 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-[11px] font-bold">تعديل</button>
-                <button onclick="deleteMaterial('${m.id}')" class="admin-only-el px-2 py-1 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-[11px] font-bold">حذف</button>
+                <button onclick="openMaterialModal('${mat.id}')" class="px-2 py-1 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 text-[11px] font-bold">تعديل</button>
+                <button onclick="deleteMaterial('${mat.id}')" class="admin-only-el px-2 py-1 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white text-[11px] font-bold">حذف</button>
               </div>
             </div>
-            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-navy-800/80">
-              <span class="text-tealbrand-300 font-bold">تم تسليم: ${deliveredCount} نسخة</span>
-              <span class="text-slate-300 font-bold">المتبقي بالمخزن: ${remaining}</span>
+            <div class="flex items-center justify-between text-[11px] text-slate-300 pt-1 border-t border-navy-800/80">
+              <span>تم التسليم: <strong class="text-emerald-300">${deliveredCount} طالب</strong></span>
+              <span>المتبقي بالمخزن: <strong class="text-goldbrand-300">${remainingStock} نسخة</strong></span>
             </div>
           </div>
         `;
       }).join('');
 
-      const activeMat = state.materials.find(m => m.id === selEl.value) || state.materials[0];
-      const deliveredSet = new Set(activeMat.deliveredTo || []);
-      const stageStudents = state.students.filter(s => s.grade === activeMat.grade);
+      const activeMat = state.materials.find(m => m.id === selector.value) || state.materials[0];
+      const targetStudents = state.students.filter(s => s.grade === activeMat.grade);
 
-      tbody.innerHTML = stageStudents.length === 0
-        ? `<tr><td colspan="4" class="py-6 text-center text-slate-400">لا يوجد طلاب في مرحلة ${escapeHTML(activeMat.grade)}</td></tr>`
-        : stageStudents.map(s => {
-          const isDelivered = deliveredSet.has(s.id);
+      tbody.innerHTML = targetStudents.length === 0
+        ? `<tr><td colspan="4" class="py-6 text-center text-slate-400">لا يوجد طلاب مسجلون في مرحلة ${escapeHTML(activeMat.grade)}</td></tr>`
+        : targetStudents.map(s => {
+          const isDelivered = (activeMat.deliveredTo || []).includes(s.id);
           return `
             <tr class="hover:bg-navy-800/35 transition">
               <td class="py-3 px-3 font-extrabold text-tealbrand-300">${escapeHTML(s.code)}</td>
               <td class="py-3 px-3 font-bold text-white">${escapeHTML(s.name)}</td>
               <td class="py-3 px-3 text-slate-400">${escapeHTML(getGroupById(s.groupId).name)}</td>
               <td class="py-3 px-3 text-center">
-                <button onclick="toggleMaterialDelivery('${activeMat.id}', '${s.id}')" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${isDelivered ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-navy-900 text-slate-300 border-navy-700 hover:border-tealbrand-400'}">
-                  ${isDelivered ? '✅ تم الاستلام' : '⬜ تسليم الآن'}
+                <button onclick="toggleMaterialDelivery('${activeMat.id}', '${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isDelivered ? 'bg-emerald-600 text-white shadow-sm' : 'bg-navy-800 hover:bg-navy-700 text-slate-300 border border-navy-700'}">
+                  ${isDelivered ? '✅ تم التسليم' : '📦 تسجيل تسليم'}
                 </button>
               </td>
             </tr>
@@ -4454,17 +4498,19 @@ service cloud.firestore {
         }).join('');
     }
 
-    function toggleMaterialDelivery(matId, stuId) {
+    function toggleMaterialDelivery(matId, studentId) {
       const mat = state.materials.find(m => m.id === matId);
       if (!mat) return;
       if (!mat.deliveredTo) mat.deliveredTo = [];
-      const idx = mat.deliveredTo.indexOf(stuId);
-      if (idx !== -1) {
+      const idx = mat.deliveredTo.indexOf(studentId);
+      if (idx === -1) {
+        mat.deliveredTo.push(studentId);
+        soundEngine.play('success');
+        showToast('تم تسجيل استلام الطالب للملزمة');
+      } else {
         mat.deliveredTo.splice(idx, 1);
         soundEngine.play('click');
-      } else {
-        mat.deliveredTo.push(stuId);
-        soundEngine.play('success');
+        showToast('تم إلغاء حالة التسليم', 'warning');
       }
       saveState();
       renderMaterialsSection();
@@ -4474,14 +4520,14 @@ service cloud.firestore {
       document.getElementById('materialForm').reset();
       document.getElementById('editMaterialId').value = '';
       if (matId) {
-        const m = state.materials.find(x => x.id === matId);
+        const m = state.materials.find(item => item.id === matId);
         if (m) {
           document.getElementById('materialModalTitle').textContent = 'تعديل بيانات الملزمة';
           document.getElementById('editMaterialId').value = m.id;
           document.getElementById('matTitleInput').value = m.title;
           document.getElementById('matGradeInput').value = m.grade;
-          document.getElementById('matPriceInput').value = m.price ?? 40;
-          document.getElementById('matStockInput').value = m.stock ?? 50;
+          document.getElementById('matPriceInput').value = m.price;
+          document.getElementById('matStockInput').value = m.stock;
         }
       } else {
         document.getElementById('materialModalTitle').textContent = 'إضافة ملزمة / مذكرة جديدة';
@@ -4499,6 +4545,7 @@ service cloud.firestore {
         stock: Number(document.getElementById('matStockInput').value || 50)
       };
       if (!payload.title) return;
+
       if (editId) {
         const idx = state.materials.findIndex(m => m.id === editId);
         if (idx !== -1) state.materials[idx] = { ...state.materials[idx], ...payload };
@@ -4521,45 +4568,38 @@ service cloud.firestore {
     }
 
     // ========================================================== //
-    // 11.6 مصروفات السنتر وصافي الربح (EXPENSES & NET PROFIT)
+    // 11.3 مصروفات السنتر وصافي الربح (EXPENSES & NET PROFIT)
     // ========================================================== //
     function renderExpensesSection() {
       let totalRevenue = 0;
       state.students.forEach(s => { totalRevenue += Number(s.feePaid || 0); });
-      const totalSpent = (state.expenses || []).reduce((acc, item) => acc + Number(item.amount || 0), 0);
-      const netProfit = totalRevenue - totalSpent;
 
-      const revEl = document.getElementById('expTotalRevenue');
-      const spentEl = document.getElementById('expTotalSpent');
-      const netEl = document.getElementById('expNetProfit');
-      if (revEl) revEl.textContent = formatEGP(totalRevenue);
-      if (spentEl) spentEl.textContent = formatEGP(totalSpent);
-      if (netEl) {
-        netEl.textContent = formatEGP(netProfit);
-        netEl.className = `text-2xl font-black mt-1.5 ${netProfit >= 0 ? 'text-goldbrand-400' : 'text-rose-400'}`;
-      }
+      let totalSpent = 0;
+      state.expenses.forEach(ex => { totalSpent += Number(ex.amount || 0); });
+
+      const netProfit = totalRevenue - totalSpent;
+      if (document.getElementById('expTotalRevenue')) document.getElementById('expTotalRevenue').textContent = formatEGP(totalRevenue);
+      if (document.getElementById('expTotalSpent')) document.getElementById('expTotalSpent').textContent = formatEGP(totalSpent);
+      if (document.getElementById('expNetProfit')) document.getElementById('expNetProfit').textContent = formatEGP(netProfit);
 
       const tbody = document.getElementById('expensesTableBody');
       if (!tbody) return;
-      if (!state.expenses || state.expenses.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">لا توجد مصروفات مسجلة للسنتر بعد</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = state.expenses.map(ex => `
-        <tr class="hover:bg-navy-800/35 transition">
-          <td class="py-3.5 px-4 font-extrabold text-white">${escapeHTML(ex.title)}</td>
-          <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/25 font-bold">${escapeHTML(ex.category)}</span></td>
-          <td class="py-3.5 px-4 font-black text-rose-300">${formatEGP(ex.amount)}</td>
-          <td class="py-3.5 px-4 text-slate-400">${escapeHTML(ex.date)}</td>
-          <td class="py-3.5 px-4 text-center">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="openExpenseModal('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 font-bold">تعديل</button>
-              <button onclick="deleteExpense('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white font-bold">حذف</button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = state.expenses.length === 0
+        ? `<tr><td colspan="5" class="py-8 text-center text-slate-400">لا توجد مصروفات مسجلة للسنتر حتى الآن</td></tr>`
+        : state.expenses.map(ex => `
+          <tr class="hover:bg-navy-800/35 transition">
+            <td class="py-3.5 px-4 font-extrabold text-white">${escapeHTML(ex.title)}</td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/25 font-bold">${escapeHTML(ex.category)}</span></td>
+            <td class="py-3.5 px-4 font-extrabold text-rose-300">${formatEGP(ex.amount)}</td>
+            <td class="py-3.5 px-4 text-slate-400">${escapeHTML(ex.date)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openExpenseModal('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-goldbrand-500 text-goldbrand-300 hover:text-navy-950 font-bold">تعديل</button>
+                <button onclick="deleteExpense('${ex.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-rose-600 text-rose-300 hover:text-white font-bold">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
     }
 
     function openExpenseModal(expId = null) {
@@ -4567,14 +4607,14 @@ service cloud.firestore {
       document.getElementById('editExpenseId').value = '';
       document.getElementById('expDateInput').value = getTodayISO();
       if (expId) {
-        const ex = state.expenses.find(x => x.id === expId);
+        const ex = state.expenses.find(item => item.id === expId);
         if (ex) {
-          document.getElementById('expenseModalTitle').textContent = 'تعديل بند مصروفات';
+          document.getElementById('expenseModalTitle').textContent = 'تعديل بند مصروف';
           document.getElementById('editExpenseId').value = ex.id;
           document.getElementById('expTitleInput').value = ex.title;
           document.getElementById('expCategoryInput').value = ex.category;
           document.getElementById('expAmountInput').value = ex.amount;
-          document.getElementById('expDateInput').value = ex.date || getTodayISO();
+          document.getElementById('expDateInput').value = ex.date;
         }
       } else {
         document.getElementById('expenseModalTitle').textContent = 'تسجيل مصروف للسنتر';
@@ -4592,8 +4632,9 @@ service cloud.firestore {
         date: document.getElementById('expDateInput').value || getTodayISO()
       };
       if (!payload.title || payload.amount <= 0) return;
+
       if (editId) {
-        const idx = state.expenses.findIndex(x => x.id === editId);
+        const idx = state.expenses.findIndex(ex => ex.id === editId);
         if (idx !== -1) state.expenses[idx] = { ...state.expenses[idx], ...payload };
       } else {
         state.expenses.unshift({ id: 'EXP-' + Date.now(), ...payload });
@@ -4602,53 +4643,62 @@ service cloud.firestore {
       closeModal('expenseModal');
       soundEngine.play('save');
       renderExpensesSection();
-      showToast('تم حفظ المصروف وتحديث صافي الربح');
+      showToast('تم حفظ بند المصروف وتحديث صافي الربح');
     });
 
     function deleteExpense(expId) {
       soundEngine.play('delete');
-      state.expenses = state.expenses.filter(x => x.id !== expId);
+      state.expenses = state.expenses.filter(ex => ex.id !== expId);
       saveState();
       renderExpensesSection();
-      showToast('تم حذف المصروف', 'warning');
+      showToast('تم حذف بند المصروف', 'warning');
     }
 
     // ========================================================== //
-    // 11.7 كارنيه الطالب QR + تقرير المتابعة الشامل الشهري
+    // 11.4 كارنيه الطالب وباركود QR + تقرير المتابعة الشامل الشهري
     // ========================================================== //
+    function generateDeterministicBarcodeSVG(codeText) {
+      const clean = String(codeText || 'HD-101');
+      let bars = '';
+      let x = 10;
+      for (let i = 0; i < clean.length; i++) {
+        const code = clean.charCodeAt(i);
+        for (let b = 0; b < 4; b++) {
+          const w = ((code >> b) & 1) ? 4 : 2;
+          bars += `<rect x="${x}" y="6" width="${w}" height="42" fill="#0f172a" />`;
+          x += w + 3;
+        }
+      }
+      return `<svg viewBox="0 0 ${x + 10} 54" class="h-12 mx-auto">${bars}</svg>`;
+    }
+
     function openStudentIdCardModal(studentId) {
-      const stu = getStudentById(studentId);
-      if (!stu) return;
+      const s = getStudentById(studentId);
+      if (!s) return;
+      const grp = getGroupById(s.groupId);
       soundEngine.play('modalOpen');
-      const grp = getGroupById(stu.groupId);
-      const qrData = encodeURIComponent(stu.code);
-      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${qrData}`;
 
       document.getElementById('studentCardPreviewWrapper').innerHTML = `
-        <div class="bg-gradient-to-br from-slate-900 via-navy-900 to-teal-950 text-white rounded-2xl p-5 border-2 border-goldbrand-400/60 shadow-2xl space-y-4">
-          <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <div class="rounded-2xl overflow-hidden border-2 border-tealbrand-500/50 bg-white text-slate-900 shadow-xl">
+          <div class="bg-gradient-to-l from-teal-700 to-slate-900 text-white p-4 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="text-2xl">${escapeHTML(state.settings.centerLogo || '🐋')}</span>
               <div>
-                <h4 class="text-sm font-black text-goldbrand-300">${escapeHTML(state.settings.centerName)}</h4>
-                <p class="text-[10px] text-slate-300">بطاقة هوية وحضور الطالب الذكية</p>
+                <h4 class="text-sm font-black">${escapeHTML(state.settings.centerName)}</h4>
+                <p class="text-[10px] text-teal-200">بطاقة هوية وحضور الطالب الذكية</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-tealbrand-500/20 border border-tealbrand-400/40 text-xs font-black text-tealbrand-300" dir="ltr">${escapeHTML(stu.code)}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">${escapeHTML(s.code)}</span>
           </div>
-          <div class="flex items-center justify-between gap-4">
-            <div class="space-y-1.5 text-xs">
-              <p class="text-slate-400">الاسم: <strong class="text-white text-sm block">${escapeHTML(stu.name)}</strong></p>
-              <p class="text-slate-400">المرحلة: <strong class="text-tealbrand-200">${escapeHTML(stu.grade)}</strong></p>
-              <p class="text-slate-400">المجموعة: <strong class="text-white">${escapeHTML(grp.name)}</strong></p>
-              <p class="text-slate-400">ولي الأمر: <strong class="text-emerald-300" dir="ltr">${escapeHTML(stu.parentPhone)}</strong></p>
+          <div class="p-4 space-y-2.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">اسم الطالب:</span><strong class="text-slate-900 font-black">${escapeHTML(s.name)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">المرحلة:</span><strong class="text-slate-800">${escapeHTML(s.grade)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">المجموعة:</span><strong class="text-teal-700">${escapeHTML(grp.name)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">المواعيد:</span><strong class="text-slate-700">${escapeHTML(grp.schedule)}</strong></div>
+            <div class="pt-2 border-t border-dashed border-slate-300 text-center">
+              ${generateDeterministicBarcodeSVG(s.code)}
+              <p class="text-[10px] font-mono font-bold text-slate-500 mt-1 tracking-widest">${escapeHTML(s.code)}</p>
             </div>
-            <div class="bg-white p-2 rounded-xl shrink-0 shadow-md">
-              <img src="${qrImgUrl}" alt="QR ${escapeHTML(stu.code)}" class="w-24 h-24 object-contain" />
-            </div>
-          </div>
-          <div class="text-[10px] text-center text-slate-300 pt-2 border-t border-white/10">
-            يُرجى إبراز الكارنيه عند دخول القاعة لتسجيل الحضور الفوري
           </div>
         </div>
       `;
@@ -4656,109 +4706,109 @@ service cloud.firestore {
     }
 
     function openStudentReportModal(studentId) {
-      const stu = getStudentById(studentId);
-      if (!stu) return;
+      const s = getStudentById(studentId);
+      if (!s) return;
+      const grp = getGroupById(s.groupId);
+      const fee = getStudentFeeStatus(s);
       soundEngine.play('modalOpen');
-      const grp = getGroupById(stu.groupId);
-      const fee = getStudentFeeStatus(stu);
 
       let presentDays = 0, absentDays = 0, lateDays = 0;
-      Object.values(state.attendance || {}).forEach(dayObj => {
-        const st = dayObj[stu.id];
+      Object.values(state.attendance).forEach(dayMap => {
+        const st = dayMap[s.id];
         if (st === 'حاضر') presentDays++;
         else if (st === 'غائب') absentDays++;
         else if (st === 'متأخر') lateDays++;
       });
 
-      const examItems = state.exams.map(ex => {
-        const sc = ex.grades ? ex.grades[stu.id] : undefined;
+      const studentExamEntries = state.exams.map(ex => {
+        const sc = ex.grades ? ex.grades[s.id] : undefined;
         if (sc === undefined || sc === '') return null;
-        const pct = Math.round((Number(sc) / Number(ex.maxScore)) * 100);
-        return { title: ex.title, score: `${sc} / ${ex.maxScore}`, pct };
+        return { title: ex.title, score: sc, max: ex.maxScore, pct: Math.round((Number(sc) / Number(ex.maxScore)) * 100) };
       }).filter(Boolean);
 
+      const examLinesHtml = studentExamEntries.length === 0
+        ? `<p class="text-xs text-slate-500">لم تُرصد امتحانات للطالب بعد</p>`
+        : studentExamEntries.map(e => `<div class="flex justify-between py-1 border-b border-slate-200 text-xs"><span>${escapeHTML(e.title)}</span><strong>${escapeHTML(e.score)} / ${escapeHTML(e.max)} (${e.pct}%)</strong></div>`).join('');
+
       document.getElementById('studentReportPrintable').innerHTML = `
-        <div class="bg-white text-slate-900 rounded-2xl p-6 space-y-4">
-          <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3">
+        <div class="bg-white text-slate-900 rounded-2xl p-5 space-y-4 border border-slate-200">
+          <div class="flex items-center justify-between border-b-2 border-teal-600 pb-3">
             <div>
-              <h4 class="text-lg font-black text-slate-900">${escapeHTML(state.settings.centerLogo || '🐋')} ${escapeHTML(state.settings.centerName)}</h4>
-              <p class="text-xs text-slate-500 font-bold">تقرير المتابعة الأكاديمية والمالية الشامل للطالب</p>
+              <h4 class="text-base font-black text-slate-900">${escapeHTML(state.settings.centerLogo || '🐋')} ${escapeHTML(state.settings.centerName)}</h4>
+              <p class="text-xs text-slate-500">تقرير المتابعة الأكاديمية والمالية الشامل</p>
             </div>
-            <div class="text-left text-xs text-slate-600">
-              <p>تاريخ التقرير: <strong>${getTodayISO()}</strong></p>
-              <p>الكود: <strong>${escapeHTML(stu.code)}</strong></p>
-            </div>
+            <span class="text-xs font-bold text-slate-600">تاريخ الإصدار: ${getTodayISO()}</span>
           </div>
-
-          <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div><span class="text-slate-500">اسم الطالب:</span> <strong class="text-slate-900">${escapeHTML(stu.name)}</strong></div>
-            <div><span class="text-slate-500">المرحلة:</span> <strong class="text-slate-900">${escapeHTML(stu.grade)}</strong></div>
-            <div><span class="text-slate-500">المجموعة:</span> <strong class="text-slate-900">${escapeHTML(grp.name)}</strong></div>
-            <div><span class="text-slate-500">هاتف ولي الأمر:</span> <strong class="text-slate-900" dir="ltr">${escapeHTML(stu.parentPhone)}</strong></div>
+          <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl text-xs">
+            <div><span class="text-slate-500">الطالب:</span> <strong>${escapeHTML(s.name)} (${escapeHTML(s.code)})</strong></div>
+            <div><span class="text-slate-500">المرحلة:</span> <strong>${escapeHTML(s.grade)}</strong></div>
+            <div><span class="text-slate-500">المجموعة:</span> <strong>${escapeHTML(grp.name)}</strong></div>
+            <div><span class="text-slate-500">ولي الأمر:</span> <strong dir="ltr">${escapeHTML(s.parentPhone)}</strong></div>
           </div>
-
-          <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><p class="text-emerald-700 font-bold">أيام الحضور</p><p class="text-lg font-black text-emerald-900">${presentDays}</p></div>
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><p class="text-amber-700 font-bold">أيام التأخير</p><p class="text-lg font-black text-amber-900">${lateDays}</p></div>
-            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><p class="text-rose-700 font-bold">أيام الغياب</p><p class="text-lg font-black text-rose-900">${absentDays}</p></div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><p class="text-emerald-700 font-bold">أيام الحضور</p><p class="text-lg font-black text-emerald-900">${presentDays}</p></div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><p class="text-rose-700 font-bold">أيام الغياب</p><p class="text-lg font-black text-rose-900">${absentDays}</p></div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><p class="text-amber-700 font-bold">التأخير</p><p class="text-lg font-black text-amber-900">${lateDays}</p></div>
           </div>
-
-          <div class="space-y-2">
-            <h5 class="text-xs font-black text-slate-800">📝 نتائج الاختبارات والتقييمات:</h5>
-            ${examItems.length === 0
-              ? `<p class="text-xs text-slate-500">لا توجد امتحانات مرصودة للطالب حتى الآن.</p>`
-              : `<div class="space-y-1.5">${examItems.map(it => `<div class="flex justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"><span>${escapeHTML(it.title)}</span><strong>${escapeHTML(it.score)} (${it.pct}%)</strong></div>`).join('')}</div>`
-            }
+          <div class="space-y-1.5">
+            <h5 class="text-xs font-black text-slate-800">📝 ملخص درجات الامتحانات:</h5>
+            ${examLinesHtml}
           </div>
-
-          <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 flex justify-between text-xs">
-            <span>إجمالي المصاريف: <strong>${formatEGP(fee.total)}</strong></span>
-            <span>المدفوع: <strong class="text-emerald-700">${formatEGP(fee.paid)}</strong></span>
-            <span>المتبقي: <strong class="text-rose-700">${formatEGP(fee.remaining)}</strong></span>
+          <div class="p-3 rounded-xl bg-slate-100 flex justify-between items-center text-xs">
+            <span>الموقف المالي: المدفوع <strong>${formatEGP(fee.paid)}</strong> من أصل <strong>${formatEGP(fee.total)}</strong></span>
+            <strong class="text-amber-700">المتبقي: ${formatEGP(fee.remaining)}</strong>
           </div>
         </div>
       `;
 
-      const summaryWa = `السلام عليكم ورحمة الله وبركاته،\n📊 *تقرير المتابعة الشامل للطالب/ة ${stu.name}* (${stu.code}) من *${state.settings.centerName}*:\n• الحضور: ${presentDays} حصة | الغياب: ${absentDays} حصة\n• المصاريف المتبقية: ${formatEGP(fee.remaining)}\n• أحدث تقييم: ${examItems.length > 0 ? `${examItems[0].title} (${examItems[0].score})` : 'لا يوجد'}\nمع خالص تمنياتنا بالتفوق الدائم.`;
+      const summaryWaText = `السلام عليكم ورحمة الله وبركاته،\n📊 *تقرير المتابعة الشامل من ${state.settings.centerName}*\nالطالب/ة: *${s.name}* (${grp.name})\n• الحضور: ${presentDays} حصة | الغياب: ${absentDays} حصة\n• الامتحانات المسجلة: ${studentExamEntries.map(e => `${e.title}: ${e.score}/${e.max}`).join(' ، ') || 'لا يوجد'}\n• المصاريف المتبقية: ${formatEGP(fee.remaining)}\nمع أطيب التمنيات بالتفوق الدائم.`;
+
       document.getElementById('sendReportWaBtn').onclick = () => {
         closeModal('studentReportModal');
-        openDirectWhatsappModal(stu.id, 'parent', summaryWa);
+        openDirectWhatsappModal(s.id, 'parent', summaryWaText);
       };
 
       openModal('studentReportModal');
     }
 
-    function printCustomElement(elementId) {
-      const target = document.getElementById(elementId);
-      const printArea = document.getElementById('printableArea');
-      if (!target || !printArea) return;
-      const originalHtml = printArea.innerHTML;
-      printArea.innerHTML = target.innerHTML;
-      window.print();
-      setTimeout(() => { printArea.innerHTML = originalHtml; }, 500);
+    function printCustomElement(wrapperId) {
+      const el = document.getElementById(wrapperId);
+      if (!el) return;
+      const win = window.open('', '_blank', 'width=720,height=650');
+      win.document.write(`
+        <html lang="ar" dir="rtl">
+        <head>
+          <title>طباعة مستند - ${escapeHTML(state.settings.centerName)}</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet" />
+          <style>* { font-family: 'Cairo', sans-serif; }</style>
+        </head>
+        <body class="p-6 bg-white">${el.innerHTML}</body>
+        </html>
+      `);
+      win.document.close();
+      setTimeout(() => { win.focus(); win.print(); }, 450);
     }
 
     // ========================================================== //
-    // 12. مركز رسائل واتساب المخصصة وطابور الإرسال الحقيقي
+    // 11.5 مركز رسائل واتساب المخصصة (WHATSAPP BROADCAST & QUEUE)
     // ========================================================== //
     let selectedWaStudentIds = new Set();
     let waRecipientTarget = 'parent';
-    let waDispatchQueue = [];
+    let currentWaQueue = [];
 
     const WA_TEMPLATES = {
-      general: 'السلام عليكم ورحمة الله وبركاته،\nتحية طيبة من *{center_name}* لولي أمر الطالب/ة *{student_name}* ({group_name}).\nنود إبلاغكم بأن موعد الحصة القادمة في موعدها المحدد بإذن الله.',
-      fees: 'السلام عليكم ورحمة الله وبركاته،\nتذكير ودي من *{center_name}* بخصوص مصاريف الطالب/ة *{student_name}* ({stage}).\nالمبلغ المتبقي حالياً هو: *{remaining_fees}*.\nشاكرين حسن تعاونكم.',
-      attendance: 'السلام عليكم ورحمة الله وبركاته،\nنحيط سيادتكم علماً بغياب الطالب/ة *{student_name}* عن حصة اليوم في *{center_name}* ({group_name}).\nنرجو التواصل للاطمئنان والمتابعة.',
-      exam: 'السلام عليكم ورحمة الله وبركاته،\nنتيجة تقييم الطالب/ة *{student_name}* في *{center_name}* هي: *{last_score}*.\nنتمنى له/لها دوام التفوق والنجاح.'
+      general: 'السلام عليكم ورحمة الله وبركاته،\nتحية طيبة من *{center_name}* لولي أمر الطالب/ة *{student_name}* ({group_name} - {stage}).\nنود إبلاغكم بتحديث هام يخص مواعيد الحصص القادمة.',
+      fees: 'السلام عليكم ورحمة الله وبركاته،\nتذكير ودي من *{center_name}* بخصوص مصاريف الطالب/ة *{student_name}* ({group_name}).\nالمبلغ المتبقي حالياً: *{remaining_fees}*.\nشاكرين حسن تعاونكم.',
+      attendance: 'السلام عليكم ورحمة الله وبركاته،\nنحيطكم علماً من *{center_name}* بضرورة متابعة حضور الطالب/ة *{student_name}* في {group_name} لضمان أفضل مستوى دراسي.',
+      exam: 'السلام عليكم ورحمة الله وبركاته،\nنتيجة الطالب/ة *{student_name}* في أحدث تقييم بـ *{center_name}*: *{last_score}*.\nنتمنى له دوام التفوق والنجاح.'
     };
 
     function renderWhatsAppSection() {
-      const grpSel = document.getElementById('waGroupQuickSelect');
-      if (grpSel) {
-        const prev = grpSel.value;
-        grpSel.innerHTML = `<option value="">— اختر مجموعة لتحديد طلابها —</option>` +
+      const groupSelect = document.getElementById('waGroupQuickSelect');
+      if (groupSelect) {
+        groupSelect.innerHTML = `<option value="">— اختر مجموعة لتحديد طلابها —</option>` +
           state.groups.map(g => `<option value="${g.id}">${escapeHTML(g.name)} (${escapeHTML(g.grade)})</option>`).join('');
-        grpSel.value = prev;
       }
 
       const msgInput = document.getElementById('waCustomMessageInput');
@@ -4773,36 +4823,40 @@ service cloud.firestore {
 
     function renderWaStudentChecklist() {
       const container = document.getElementById('waStudentChecklist');
+      const badge = document.getElementById('waSelectedBadge');
       if (!container) return;
-      const q = (document.getElementById('waStudentSearch')?.value || '').trim().toLowerCase();
 
-      const visibleStudents = state.students.filter(s =>
-        !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || (s.parentPhone || '').includes(q)
+      const search = (document.getElementById('waStudentSearch')?.value || '').trim().toLowerCase();
+      const filtered = state.students.filter(s =>
+        !search || s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search)
       );
 
-      if (visibleStudents.length === 0) {
+      if (badge) badge.textContent = `${selectedWaStudentIds.size} محدد`;
+
+      if (filtered.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا يوجد طلاب مطابقون للبحث</p>`;
-        updateWaSelectedCounter();
         return;
       }
 
-      container.innerHTML = visibleStudents.map(s => {
+      container.innerHTML = filtered.map(s => {
         const checked = selectedWaStudentIds.has(s.id);
         const grp = getGroupById(s.groupId);
+        const fee = getStudentFeeStatus(s);
         return `
-          <label class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-500/15 border-emerald-500/45' : 'bg-navy-950/70 border-navy-800 hover:border-navy-700'}">
+          <label class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${checked ? 'bg-emerald-500/15 border-emerald-500/45' : 'bg-navy-950/75 border-navy-800 hover:border-navy-700'}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWaStudentSelection('${s.id}', this.checked)" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWaStudentSelection('${s.id}', this.checked)" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0" />
               <div class="min-w-0">
-                <p class="text-xs font-extrabold text-white truncate">${escapeHTML(s.name)} <span class="text-tealbrand-300">(${escapeHTML(s.code)})</span></p>
-                <p class="text-[11px] text-slate-400 truncate">${escapeHTML(grp.name)} • ولي الأمر: <span dir="ltr">${escapeHTML(s.parentPhone || '—')}</span></p>
+                <p class="text-xs font-extrabold text-white truncate">${escapeHTML(s.name)} <span class="text-tealbrand-300 font-bold">(${escapeHTML(s.code)})</span></p>
+                <p class="text-[10px] text-slate-400 truncate">${escapeHTML(grp.name)} • ولي الأمر: <span dir="ltr">${escapeHTML(s.parentPhone || '—')}</span></p>
               </div>
             </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-md font-bold shrink-0 ${fee.remaining > 0 ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">
+              ${fee.remaining > 0 ? `متبقي ${formatEGP(fee.remaining)}` : 'خالص'}
+            </span>
           </label>
         `;
       }).join('');
-
-      updateWaSelectedCounter();
     }
 
     function toggleWaStudentSelection(studentId, isChecked) {
@@ -4813,13 +4867,12 @@ service cloud.firestore {
       updateWaLivePreview();
     }
 
-    function selectAllVisibleWaStudents(selectFlag) {
+    function selectAllVisibleWaStudents(selectAll) {
       soundEngine.play('click');
-      const q = (document.getElementById('waStudentSearch')?.value || '').trim().toLowerCase();
+      const search = (document.getElementById('waStudentSearch')?.value || '').trim().toLowerCase();
       state.students.forEach(s => {
-        const match = !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || (s.parentPhone || '').includes(q);
-        if (match) {
-          if (selectFlag) selectedWaStudentIds.add(s.id);
+        if (!search || s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search)) {
+          if (selectAll) selectedWaStudentIds.add(s.id);
           else selectedWaStudentIds.delete(s.id);
         }
       });
@@ -4853,12 +4906,7 @@ service cloud.firestore {
       });
       renderWaStudentChecklist();
       updateWaLivePreview();
-      showToast(`تم تحديد ${selectedWaStudentIds.size} طالب حسب الفلتر الذكي`);
-    }
-
-    function updateWaSelectedCounter() {
-      const badge = document.getElementById('waSelectedBadge');
-      if (badge) badge.textContent = `${selectedWaStudentIds.size} محدد`;
+      showToast(`تم تحديد ${selectedWaStudentIds.size} طالب وفق الفلتر المختار`);
     }
 
     function setWaRecipientTarget(target) {
@@ -4894,134 +4942,145 @@ service cloud.firestore {
     }
 
     function updateWaLivePreview() {
-      const raw = document.getElementById('waCustomMessageInput')?.value || '';
-      const firstId = Array.from(selectedWaStudentIds)[0];
-      const sampleStu = (firstId && getStudentById(firstId)) || state.students[0];
+      const input = document.getElementById('waCustomMessageInput');
       const previewEl = document.getElementById('waLivePreviewText');
       const labelEl = document.getElementById('waPreviewTargetLabel');
+      if (!input || !previewEl) return;
 
-      const targetNames = { parent: 'إلى: ولي الأمر', student: 'إلى: الطالب', both: 'إلى: ولي الأمر + الطالب' };
-      if (labelEl) labelEl.textContent = targetNames[waRecipientTarget] || '';
+      const firstSelectedId = Array.from(selectedWaStudentIds)[0];
+      const sampleStudent = getStudentById(firstSelectedId) || state.students[0];
+      const targetText = waRecipientTarget === 'parent' ? 'إلى: ولي الأمر' : waRecipientTarget === 'student' ? 'إلى: الطالب' : 'إلى: ولي الأمر + الطالب';
+      if (labelEl) labelEl.textContent = sampleStudent ? `نموذج على: ${sampleStudent.name} (${targetText})` : targetText;
 
-      if (previewEl) {
-        previewEl.textContent = sampleStu ? renderPersonalMessageForStudent(sampleStu, raw) : raw;
-      }
+      previewEl.textContent = sampleStudent
+        ? renderPersonalMessageForStudent(sampleStudent, input.value)
+        : input.value;
     }
 
     function copyCurrentWaPreview() {
       soundEngine.play('success');
-      const txt = document.getElementById('waLivePreviewText')?.textContent || '';
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
+      const text = document.getElementById('waLivePreviewText')?.textContent || '';
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
       document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('تم نسخ نص المعاينة');
+      document.body.removeChild(temp);
+      showToast('تم نسخ نص الرسالة المخصصة إلى الحافظة');
     }
 
     function buildWhatsAppDispatchQueue() {
-      const template = (document.getElementById('waCustomMessageInput')?.value || '').trim();
+      const template = document.getElementById('waCustomMessageInput')?.value.trim();
       if (!template) {
+        soundEngine.play('alert');
         showToast('يرجى كتابة نص الرسالة أولاً', 'warning');
         return;
       }
       if (selectedWaStudentIds.size === 0) {
-        showToast('يرجى تحديد طالب واحد على الأقل من القائمة', 'warning');
+        soundEngine.play('alert');
+        showToast('يرجى تحديد طالب واحد على الأقل أو اختيار مجموعة', 'warning');
         return;
       }
 
-      waDispatchQueue = [];
+      currentWaQueue = [];
       selectedWaStudentIds.forEach(stuId => {
         const stu = getStudentById(stuId);
         if (!stu) return;
-        const personalizedMsg = renderPersonalMessageForStudent(stu, template);
+        const personalized = renderPersonalMessageForStudent(stu, template);
 
-        if (waRecipientTarget === 'parent' || waRecipientTarget === 'both') {
-          if (stu.parentPhone) {
-            waDispatchQueue.push({
-              qid: `Q-${stu.id}-P`,
-              studentName: stu.name,
-              roleLabel: 'ولي الأمر',
-              phone: stu.parentPhone,
-              message: personalizedMsg,
-              url: buildWhatsAppUrl(stu.parentPhone, personalizedMsg),
-              sent: false
-            });
-          }
+        if ((waRecipientTarget === 'parent' || waRecipientTarget === 'both') && stu.parentPhone) {
+          currentWaQueue.push({
+            id: `Q-${stu.id}-P`,
+            studentName: stu.name,
+            roleLabel: 'ولي الأمر',
+            phone: stu.parentPhone,
+            message: personalized,
+            sent: false
+          });
         }
-        if (waRecipientTarget === 'student' || waRecipientTarget === 'both') {
-          const stPhone = stu.phone || stu.parentPhone;
-          if (stPhone) {
-            waDispatchQueue.push({
-              qid: `Q-${stu.id}-S`,
-              studentName: stu.name,
-              roleLabel: 'الطالب',
-              phone: stPhone,
-              message: personalizedMsg,
-              url: buildWhatsAppUrl(stPhone, personalizedMsg),
-              sent: false
-            });
-          }
+        if ((waRecipientTarget === 'student' || waRecipientTarget === 'both') && stu.phone) {
+          currentWaQueue.push({
+            id: `Q-${stu.id}-S`,
+            studentName: stu.name,
+            roleLabel: 'الطالب',
+            phone: stu.phone,
+            message: personalized,
+            sent: false
+          });
         }
       });
+
+      if (currentWaQueue.length === 0) {
+        soundEngine.play('alert');
+        showToast('الطلاب المحددون لا يملكون أرقام هواتف مسجلة للجهة المختارة', 'error');
+        return;
+      }
 
       soundEngine.play('batchReady');
       document.getElementById('waDispatchSection').classList.remove('hidden');
       renderWaDispatchQueue();
-      showToast(`تم تجهيز ${waDispatchQueue.length} رسالة مخصصة جاهزة للإرسال الفوري`);
+      showToast(`تم تجهيز طابور إرسال لـ ${currentWaQueue.length} مستلم عبر واتساب`);
     }
 
     function renderWaDispatchQueue() {
       const listEl = document.getElementById('waDispatchQueueList');
-      const progEl = document.getElementById('waQueueProgressText');
+      const progressEl = document.getElementById('waQueueProgressText');
       if (!listEl) return;
 
-      const sentCount = waDispatchQueue.filter(q => q.sent).length;
-      if (progEl) progEl.textContent = `تم فتح/إرسال ${sentCount} من ${waDispatchQueue.length} رسالة`;
+      const sentCount = currentWaQueue.filter(q => q.sent).length;
+      if (progressEl) progressEl.textContent = `تم إرسال ${sentCount} من أصل ${currentWaQueue.length} رسالة`;
 
-      listEl.innerHTML = waDispatchQueue.map((item, idx) => `
-        <div class="slide-item p-3.5 rounded-xl border transition flex flex-col justify-between gap-2.5 ${item.sent ? 'bg-emerald-950/35 border-emerald-500/40' : 'bg-navy-950/85 border-navy-800'}">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-white">${idx + 1}. ${escapeHTML(item.studentName)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.sent ? 'bg-emerald-500/20 text-emerald-300' : 'bg-navy-800 text-slate-300'}">${item.sent ? '✓ تم الفتح' : escapeHTML(item.roleLabel)}</span>
+      listEl.innerHTML = currentWaQueue.map((item, idx) => {
+        const waUrl = buildWhatsAppUrl(item.phone, item.message);
+        return `
+          <div class="slide-item p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${item.sent ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-navy-950/85 border-navy-800'}">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white">${escapeHTML(item.studentName)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${item.sent ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                  ${item.sent ? '✓ تم الفتح' : item.roleLabel}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5" dir="ltr">${escapeHTML(item.phone)}</p>
+              <p class="text-[11px] text-slate-300 mt-2 line-clamp-2">${escapeHTML(item.message)}</p>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5" dir="ltr">${escapeHTML(item.phone)}</p>
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="markWaQueueItemSent(${idx})" class="wa-btn w-full py-2 px-3 rounded-xl text-xs font-extrabold text-center block">
+              ${item.sent ? '🔁 إعادة الإرسال عبر واتساب' : '💬 إرسال عبر واتساب الآن'}
+            </a>
           </div>
-          <a href="${item.url}" target="_blank" rel="noopener noreferrer" onclick="markQueueItemSent('${item.qid}')" class="w-full py-2 px-3 rounded-xl text-center text-xs font-extrabold transition ${item.sent ? 'bg-emerald-600/30 text-emerald-200 border border-emerald-500/40' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
-            ${item.sent ? '🔁 إعادة فتح واتساب' : '💬 إرسال عبر واتساب'}
-          </a>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function markQueueItemSent(qid) {
+    function markWaQueueItemSent(index) {
       soundEngine.play('whatsapp');
-      const item = waDispatchQueue.find(q => q.qid === qid);
-      if (item) item.sent = true;
-      renderWaDispatchQueue();
+      if (currentWaQueue[index]) {
+        currentWaQueue[index].sent = true;
+        renderWaDispatchQueue();
+      }
     }
 
     function dispatchNextPendingInQueue() {
-      const next = waDispatchQueue.find(q => !q.sent);
-      if (!next) {
-        showToast('تم إرسال جميع رسائل الطابور بنجاح 🎉');
+      const nextIdx = currentWaQueue.findIndex(item => !item.sent);
+      if (nextIdx === -1) {
+        soundEngine.play('success');
+        showToast('تم إرسال جميع الرسائل في الطابور بالفعل 🎉');
         return;
       }
-      markQueueItemSent(next.qid);
-      window.open(next.url, '_blank', 'noopener,noreferrer');
+      const item = currentWaQueue[nextIdx];
+      markWaQueueItemSent(nextIdx);
+      window.open(buildWhatsAppUrl(item.phone, item.message), '_blank', 'noopener,noreferrer');
     }
 
     function saveCampaignToHistory() {
-      if (waDispatchQueue.length === 0) return;
+      if (currentWaQueue.length === 0) return;
       soundEngine.play('save');
       state.waCampaigns.unshift({
         id: 'CMP-' + Date.now(),
         date: getTodayISO(),
-        count: waDispatchQueue.length,
-        target: waRecipientTarget,
-        preview: (document.getElementById('waCustomMessageInput')?.value || '').slice(0, 90)
+        recipientsCount: currentWaQueue.length,
+        sentCount: currentWaQueue.filter(q => q.sent).length,
+        preview: currentWaQueue[0].message
       });
       saveState();
       renderWaCampaignsHistory();
@@ -5029,18 +5088,19 @@ service cloud.firestore {
     }
 
     function renderWaCampaignsHistory() {
-      const list = document.getElementById('waCampaignsHistoryList');
-      if (!list) return;
+      const container = document.getElementById('waCampaignsHistoryList');
+      if (!container) return;
       if (!state.waCampaigns || state.waCampaigns.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا توجد حملات محفوظة في السجل بعد</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">لا توجد حملات واتساب محفوظة بعد</p>`;
         return;
       }
-      list.innerHTML = state.waCampaigns.map(c => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-navy-950/75 border border-navy-800 text-xs">
+      container.innerHTML = state.waCampaigns.map(c => `
+        <div class="p-3 rounded-xl bg-navy-950/75 border border-navy-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <p class="font-extrabold text-white truncate">${escapeHTML(c.preview)}...</p>
-            <p class="text-[11px] text-slate-400">${escapeHTML(c.date)} • عدد الرسائل: <strong class="text-emerald-300">${c.count}</strong></p>
+            <p class="font-bold text-white truncate">${escapeHTML(c.preview)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">التاريخ: ${escapeHTML(c.date)} • المستهدفون: ${c.recipientsCount} • المرسل: ${c.sentCount}</p>
           </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold shrink-0">حملة واتساب</span>
         </div>
       `).join('');
     }
@@ -5050,11 +5110,11 @@ service cloud.firestore {
       state.waCampaigns = [];
       saveState();
       renderWaCampaignsHistory();
-      showToast('تم مسح سجل حملات واتساب', 'warning');
+      showToast('تم مسح سجل الحملات', 'warning');
     }
 
     // ========================================================== //
-    // 13. الإعدادات والنسخ الاحتياطي JSON (SETTINGS & BACKUP)
+    // 12. الإعدادات والنسخ الاحتياطي JSON (SETTINGS & BACKUP)
     // ========================================================== //
     document.getElementById('settingsForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -5071,7 +5131,7 @@ service cloud.firestore {
       applySystemPreferences();
       renderAll();
       soundEngine.play('save');
-      showToast('تم حفظ إعدادات السنتر وتحديث الهوية سحابياً');
+      showToast('تم حفظ إعدادات السنتر ومزامنتها سحابياً');
     });
 
     document.getElementById('cfgSoundEnabled').addEventListener('change', function () {
@@ -5086,7 +5146,6 @@ service cloud.firestore {
       state.settings.soundVolume = Number(this.value);
       document.getElementById('cfgVolumeValue').textContent = `${this.value}%`;
       soundEngine.configure(state.settings.soundEnabled, state.settings.soundVolume);
-      soundEngine.play('click');
       saveState();
     });
 
@@ -5094,37 +5153,36 @@ service cloud.firestore {
       state.settings.motionEnabled = this.checked;
       saveState();
       applySystemPreferences();
+      soundEngine.play('click');
     });
 
     function exportBackupJSON() {
       soundEngine.play('success');
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Amir_Center_Backup_${getTodayISO()}.json`;
+      a.download = `hout-aldirasat-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('تم تنزيل نسخة احتياطية كاملة بصيغة JSON');
+      showToast('تم تصدير النسخة الاحتياطية JSON بنجاح');
     }
 
     function importBackupJSON(event) {
-      const file = event.target.files && event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async function (e) {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.groups)) {
-            showToast('ملف النسخة الاحتياطية غير صالح', 'error');
-            return;
+            throw new Error('صيغة الملف غير صالحة');
           }
           const seed = getSeedData();
-          state = {
-            ...seed,
-            ...parsed,
-            settings: { ...seed.settings, ...(parsed.settings || {}) }
-          };
+          state = { ...seed, ...parsed, settings: { ...seed.settings, ...(parsed.settings || {}) } };
           for (const stu of state.students) {
             await saveStudentToFirestore(stu);
           }
@@ -5134,27 +5192,28 @@ service cloud.firestore {
           soundEngine.play('success');
           showToast('تم استيراد النسخة الاحتياطية ومزامنتها مع Firebase بنجاح');
         } catch (err) {
-          showToast('حدث خطأ أثناء قراءة ملف JSON', 'error');
+          soundEngine.play('alert');
+          showToast('فشل استيراد الملف: تأكد أنه ملف نسخة احتياطية صحيح', 'error');
         }
+        event.target.value = '';
       };
       reader.readAsText(file);
     }
 
     // ========================================================== //
-    // 14. إدارة النوافذ المنبثقة (Modals) وتحديث العرض العام
+    // 13. إدارة النوافذ المنبثقة (Modals) والتهيئة الأولية
     // ========================================================== //
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
-      soundEngine.play('modalOpen');
       el.classList.remove('hidden');
       el.classList.add('flex');
     }
 
     function closeModal(id) {
+      soundEngine.play('modalClose');
       const el = document.getElementById(id);
       if (!el) return;
-      soundEngine.play('modalClose');
       el.classList.add('hidden');
       el.classList.remove('flex');
     }
@@ -5186,22 +5245,35 @@ service cloud.firestore {
       renderMaterialsSection();
       renderExpensesSection();
       renderWhatsAppSection();
+      applySystemPreferences();
     }
 
-    // ========================================================== //
-    // 15. تهيئة التطبيق عند التحميل (Initialization)
-    // ========================================================== //
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
-      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
-      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+    // ربط الأحداث الرئيسية عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('mobileMenuBtn')?.addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn')?.addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop')?.addEventListener('click', closeMobileSidebar);
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      const attDateEl = document.getElementById('attendanceDateInput');
-      if (attDateEl) attDateEl.value = getTodayISO();
+      ['studentSearchInput', 'studentGradeFilter', 'studentGroupFilter', 'studentStatusFilter'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', renderStudents);
+        if (el) el.addEventListener('change', renderStudents);
+      });
+
+      const attDate = document.getElementById('attendanceDateInput');
+      if (attDate) {
+        attDate.value = getTodayISO();
+        attDate.addEventListener('change', renderAttendance);
+      }
+      document.getElementById('attendanceGradeSelect')?.addEventListener('change', renderAttendance);
+      document.getElementById('attendanceGroupSelect')?.addEventListener('change', renderAttendance);
+
+      document.getElementById('feesSearchInput')?.addEventListener('input', renderFees);
+      document.getElementById('examSelector')?.addEventListener('change', renderExams);
 
       const dateBadge = document.getElementById('currentDateBadge');
       if (dateBadge) {
@@ -5210,46 +5282,22 @@ service cloud.firestore {
         });
       }
 
-      ['studentSearchInput', 'studentGradeFilter', 'studentGroupFilter', 'studentStatusFilter'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('input', renderStudents);
-          el.addEventListener('change', renderStudents);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['studentModal', 'studentProfileModal', 'paymentModal', 'transactionModal', 'receiptModal', 'examModal', 'groupModal', 'gradeModal', 'attendanceSessionModal', 'activityModal', 'confirmModal', 'studentIdCardModal', 'studentReportModal', 'materialModal', 'expenseModal', 'pinUnlockModal', 'whatsappModal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) closeModal(id);
+          });
         }
       });
 
-      ['attendanceDateInput', 'attendanceGradeSelect', 'attendanceGroupSelect'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', renderAttendance);
-      });
-
-      document.querySelectorAll('.fee-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          soundEngine.play('click');
-          currentFeeFilter = btn.dataset.feeFilter;
-          document.querySelectorAll('.fee-filter-btn').forEach(b => {
-            b.className = b === btn
-              ? 'fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-tealbrand-600 text-white transition'
-              : 'fee-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-navy-800 text-slate-300 hover:bg-navy-700 transition';
-          });
-          renderFees();
-        });
-      });
-
-      const feesSearch = document.getElementById('feesSearchInput');
-      if (feesSearch) feesSearch.addEventListener('input', renderFees);
-
-      const examSel = document.getElementById('examSelector');
-      if (examSel) examSel.addEventListener('change', renderExams);
-
-      applySystemPreferences();
-      switchTab('dashboard');
-      resetInactivityTimer();
-
-      // التشغيل الفوري والمباشر لمحرك Firebase ببيانات مشروعك
+      // تهيئة Firebase مباشرة
       initFirebaseEngine(activeFirebaseConfig);
 
-      // إذا كان القفل عند بدء التشغيل مفعلاً
+      applySystemPreferences();
+      resetInactivityTimer();
+      renderAll();
+
       if (state.settings.lockOnStartup) {
         lockSystemScreen('startup');
       }
